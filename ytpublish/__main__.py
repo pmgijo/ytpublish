@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -110,6 +111,13 @@ def main() -> None:
         print("[run] nothing new to publish")
         return
 
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise SystemExit("ANTHROPIC_API_KEY is not set: add it under GitHub > Settings > Secrets and variables > Actions")
+    if not args.dry_run:
+        missing = [k for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN") if not os.environ.get(k)]
+        if missing:
+            raise SystemExit(f"Missing YouTube secrets: {', '.join(missing)}")
+
     sc = cfg["script"]
     made = 0
     for story in ranked[:5]:
@@ -139,6 +147,8 @@ def main() -> None:
             state["published"].append(entry)
             save_state(state)
         made += 1
+    if made == 0:
+        raise SystemExit("No Short was made this run (see errors above)")
 
 
 if __name__ == "__main__":
