@@ -1,7 +1,7 @@
 # ytpublish configuration. Values marked GUESS are starting points to tune.
 
 channel:
-  name: "Toolytips"            # shown on the end slide
+  name: "NewsDrop Daily"       # shown at the top of every Short
   handle: "@Toolytips2026"
 
 news:

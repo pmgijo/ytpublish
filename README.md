@@ -68,12 +68,17 @@ python -m ytpublish             # the full run, including upload
    3. *OAuth consent screen* → External → add yourself as a test user →
       then click **Publish app** ("In production"). Leaving it in *Testing*
       makes the sign-in expire every 7 days.
-   4. *Credentials → Create credentials → OAuth client ID → Desktop app* →
-      download the JSON as `client_secret.json`.
-3. On your computer, run `python scripts/youtube_auth.py client_secret.json`,
-   sign in with the Google account that owns the channel, and copy the three
-   printed values into GitHub → *Settings → Secrets and variables → Actions*:
-   `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
+   4. *Clients → Create client → Web application*, with the authorized
+      redirect URI `https://developers.google.com/oauthplayground`.
+      Save the Client ID and secret as GitHub secrets `YT_CLIENT_ID` and
+      `YT_CLIENT_SECRET`.
+3. Get the refresh token at https://developers.google.com/oauthplayground:
+   gear icon → *Use your own OAuth credentials* (paste the ID and secret) →
+   authorise the scopes `https://www.googleapis.com/auth/youtube.upload` and
+   `https://www.googleapis.com/auth/youtube` with the channel's account →
+   *Exchange authorization code for tokens* → save the refresh token as
+   `YT_REFRESH_TOKEN`. (Alternatively, with a *Desktop app* client, run
+   `python scripts/youtube_auth.py client_secret.json` on your computer.)
 4. In GitHub → *Actions*, run **Publish news Short** once with *dry run* ticked,
    download the artifact and check the video.
 
