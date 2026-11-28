@@ -36,8 +36,17 @@ def save_state(state: dict) -> None:
     STATE.write_text(json.dumps(state, indent=2) + "\n")
 
 
-def build(script, cfg, outdir: Path) -> tuple[Path, Path]:
+def build(script, cfg, outdir: Path, photos=None) -> tuple[Path, Path]:
     outdir.mkdir(parents=True, exist_ok=True)
+    if photos is None:
+        from .media import photos_for
+
+        photos = photos_for([s.image_query for s in script.slides])
+    credits = sorted({p.credit for p in photos if p})
+    if credits and "Photo credits" not in script.description:
+        script.description += "\n\nPhoto credits:\n" + "\n".join(
+            f"- {c}" + (f" ({p.source_url})" if p.source_url else "")
+            for c in credits for p in [next(x for x in photos if x and x.credit == c)])
     (outdir / "script.json").write_text(script.model_dump_json(indent=2))
     v = cfg["voice"]
     voice, timings = synthesize(
@@ -45,7 +54,8 @@ def build(script, cfg, outdir: Path) -> tuple[Path, Path]:
         v.get("rate", "+0%"), v.get("kokoro_voice", "af_heart"), v.get("kokoro_speed", 1.1),
     )
     vid = cfg["video"]
-    r = Renderer(script, timings, cfg["channel"]["name"], vid["width"], vid["height"], vid["fps"])
+    r = Renderer(script, timings, cfg["channel"]["name"], vid["width"], vid["height"], vid["fps"],
+                 photos=photos)
     audio = mix_audio(voice, timings, r.duration, cfg.get("audio", {}), outdir / "audio")
     t0 = time.time()
     video = r.render(audio, outdir / "short.mp4")

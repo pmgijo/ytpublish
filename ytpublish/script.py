@@ -12,6 +12,10 @@ class Slide(BaseModel):
     headline: str = Field(description="Big on-screen text, at most 8 words. Wrap the 1-2 most important words in *asterisks* to colour them.")
     emoji: str = Field(description="One emoji that illustrates this slide, e.g. 🤖 🗳️ 🌍 ⚠️ 💰")
     narration: str = Field(description="What the voice says on this slide: 1-2 short spoken sentences")
+    layout: str = Field(description="'headline' (photo + big text), 'stat' (one huge number from the brief), or 'quote' (a short direct quote from the brief)")
+    image_query: str = Field(description="2-4 word Wikimedia Commons search for a real photo of the person, place, building or object on this slide, e.g. 'Jess Wilson politician', 'Parliament House Melbourne', 'Nvidia GPU'. Empty if nothing concrete.")
+    stat_value: str = Field(description="For layout 'stat': the number exactly as in the brief, e.g. '52%', '$4.2B', '3x'. Otherwise empty.")
+    stat_label: str = Field(description="For 'stat': what the number means, max 6 words. For 'quote': who said it. Otherwise empty.")
 
 
 class ShortScript(BaseModel):
@@ -43,6 +47,11 @@ Hard rules, because the channel must stay trustworthy and monetisable:
 - Plain spoken English, short sentences, no emojis in narration.
 - The last slide ends with a short call to follow for daily updates.
 
+Visual variety: mix layouts. Use 'stat' only for a number that appears in the brief, and
+'quote' only for words the brief actually quotes. Give every slide an image_query naming
+something real and specific (a named person, a named place, a flag, a product), because the
+photo is what makes the video look like real news.
+
 Pacing: every slide must earn its place. Short punchy sentences, a new fact on each slide,
 and a "why it matters to you" beat before the end. No filler like "in today's video".
 """
@@ -73,4 +82,9 @@ def write_script(brief: str, model: str, effort: str, target_seconds: int) -> Sh
 
 
 def load_script(path: str | Path) -> ShortScript:
-    return ShortScript.model_validate(json.loads(Path(path).read_text()))
+    data = json.loads(Path(path).read_text())
+    for s in data.get("slides", []):
+        s.setdefault("layout", "headline")
+        for k in ("image_query", "stat_value", "stat_label"):
+            s.setdefault(k, "")
+    return ShortScript.model_validate(data)
