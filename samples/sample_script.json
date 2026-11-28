@@ -4,33 +4,52 @@
   "slides": [
     {
       "kicker": "AI RULES",
-      "headline": "Real or AI? YouTube makes creators say so",
-      "narration": "That video looks real. YouTube now makes creators tell you if it isn't."
+      "headline": "Real or AI? YouTube makes creators *say so*",
+      "narration": "That video looks real. YouTube now makes creators tell you if it isn't.",
+      "emoji": "🤖"
     },
     {
       "kicker": "THE RULE",
-      "headline": "Realistic AI content must be disclosed",
-      "narration": "According to YouTube's official blog, creators must flag realistic content that was altered or made with AI, like a real person saying something they never said."
+      "headline": "Realistic AI content must be *disclosed*",
+      "narration": "According to YouTube's official blog, creators must flag realistic content that was altered or made with AI, like a real person saying something they never said.",
+      "emoji": "📜"
     },
     {
       "kicker": "WHERE YOU SEE IT",
-      "headline": "A label in the description, or on the video",
-      "narration": "Viewers see an altered or synthetic content label. For sensitive topics like news, elections, health and finance, it shows on the video itself."
+      "headline": "A *label* in the description, or on the video",
+      "narration": "Viewers see an altered or synthetic content label. For sensitive topics like news, elections, health and finance, it shows on the video itself.",
+      "emoji": "🏷️"
     },
     {
       "kicker": "WHAT'S EXEMPT",
-      "headline": "Cartoons, filters and AI scripts don't count",
-      "narration": "Clearly unrealistic content, beauty filters, and using AI to help write scripts or captions don't need the label."
+      "headline": "Cartoons, filters and AI scripts *don't count*",
+      "narration": "Clearly unrealistic content, beauty filters, and using AI to help write scripts or captions don't need the label.",
+      "emoji": "🎨"
     },
     {
       "kicker": "THE CATCH",
-      "headline": "Skip it, and channels can be penalised",
-      "narration": "Creators who repeatedly skip the disclosure risk removed videos or losing monetisation. Follow for a daily update on AI and tech."
+      "headline": "Skip it, and channels can be *penalised*",
+      "narration": "Creators who repeatedly skip the disclosure risk removed videos or losing monetisation. Follow for a daily update on AI and tech.",
+      "emoji": "⚠️"
     }
   ],
   "title": "YouTube's AI label rule: what creators must disclose #Shorts",
   "description": "YouTube requires creators to disclose realistic content that was altered or generated with AI. Viewers see a label in the description, and a more prominent one on videos about sensitive topics like news, elections, health and finance.\n\nSources:\nYouTube Official Blog: https://blog.youtube/news-and-events/disclosing-ai-generated-content/\n\nThis Short was scripted and voiced with AI and reviewed against its sources.",
-  "tags": ["youtube", "ai", "artificial intelligence", "ai label", "synthetic media", "deepfake", "youtube rules", "creator tips", "tech news", "ai news", "shorts"],
+  "tags": [
+    "youtube",
+    "ai",
+    "artificial intelligence",
+    "ai label",
+    "synthetic media",
+    "deepfake",
+    "youtube rules",
+    "creator tips",
+    "tech news",
+    "ai news",
+    "shorts"
+  ],
   "thumbnail_text": "Real or AI?",
-  "sources": ["YouTube Official Blog"]
+  "sources": [
+    "YouTube Official Blog"
+  ]
 }

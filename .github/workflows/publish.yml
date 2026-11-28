@@ -33,10 +33,19 @@ jobs:
           cache: pip
 
       - name: Install system packages
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-inter
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-inter fonts-noto-color-emoji
 
       - name: Install Python packages
         run: pip install -r requirements.txt
+
+      - name: Cache the voice model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-v1.0
+
+      - name: Download the voice model
+        run: scripts/get_voice_model.sh
 
       - name: Make and publish a Short
         env:

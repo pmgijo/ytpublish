@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import time
 from pathlib import Path
 
@@ -38,16 +39,43 @@ def build(script, cfg, outdir: Path) -> tuple[Path, Path]:
     outdir.mkdir(parents=True, exist_ok=True)
     (outdir / "script.json").write_text(script.model_dump_json(indent=2))
     v = cfg["voice"]
-    audio, timings = synthesize(
-        [s.narration for s in script.slides], outdir / "audio", v["engine"], v["edge_voice"], v["rate"]
+    voice, timings = synthesize(
+        [s.narration for s in script.slides], outdir / "audio", v["engine"], v.get("edge_voice", ""),
+        v.get("rate", "+0%"), v.get("kokoro_voice", "af_heart"), v.get("kokoro_speed", 1.1),
     )
     vid = cfg["video"]
     r = Renderer(script, timings, cfg["channel"]["name"], vid["width"], vid["height"], vid["fps"])
+    audio = mix_audio(voice, timings, r.duration, cfg.get("audio", {}), outdir / "audio")
     t0 = time.time()
     video = r.render(audio, outdir / "short.mp4")
     thumb = r.thumbnail(outdir / "thumbnail.jpg")
     print(f"[render] {video} ({r.duration:.1f}s video, rendered in {time.time() - t0:.0f}s)")
     return video, thumb
+
+
+def mix_audio(voice_wav: Path, timings, duration: float, acfg: dict, workdir: Path) -> Path:
+    """Add background music, swooshes and the hook impact; normalise loudness for Shorts."""
+    import numpy as np
+    import soundfile as sf
+
+    from . import audio_fx
+
+    voice, sr = sf.read(str(voice_wav), always_2d=False)
+    if voice.ndim > 1:
+        voice = voice.mean(axis=1)
+    assert sr == audio_fx.SR
+    if acfg.get("music", True) or acfg.get("sfx", True):
+        mixed = audio_fx.mix(voice, [t.start for t in timings], duration,
+                             music_db=acfg.get("music_db", -19) if acfg.get("music", True) else -120,
+                             sfx_db=acfg.get("sfx_db", -9) if acfg.get("sfx", True) else -120)
+    else:
+        mixed = voice
+    raw = workdir / "mix_raw.wav"
+    sf.write(str(raw), np.asarray(mixed, dtype=np.float32), sr)
+    out = workdir / "mix.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af",
+                    "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "44100", str(out)], check=True)
+    return out
 
 
 def main() -> None:
@@ -56,7 +84,7 @@ def main() -> None:
     ap.add_argument("--sample", action="store_true", help="render samples/sample_script.json offline")
     ap.add_argument("--dry-run", action="store_true", help="don't upload")
     ap.add_argument("--list", action="store_true", help="print trending ranking and exit")
-    ap.add_argument("--voice", choices=["edge", "espeak"], help="override voice engine")
+    ap.add_argument("--voice", choices=["kokoro", "edge", "espeak"], help="override voice engine")
     ap.add_argument("--out", default=str(ROOT / "out"))
     args = ap.parse_args()
 

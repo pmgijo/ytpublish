@@ -8,7 +8,9 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-GAP = 0.18  # seconds of silence between slides
+GAP = 0.12  # seconds of silence between slides (short = punchier)
+MODEL_DIR = Path(__file__).resolve().parent.parent / "models"
+_kokoro = None
 
 
 @dataclass
@@ -42,6 +44,21 @@ def _edge(text: str, out: Path, voice: str, rate: str) -> None:
     asyncio.run(run())
 
 
+def _kokoro_tts(text: str, out: Path, voice: str, speed: float) -> None:
+    """Kokoro: free, open-source (Apache-2.0) neural voice that runs offline on CPU."""
+    global _kokoro
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+
+    if _kokoro is None:
+        model, voices = MODEL_DIR / "kokoro-v1.0.onnx", MODEL_DIR / "voices-v1.0.bin"
+        if not model.exists():
+            raise RuntimeError("Kokoro model missing: run scripts/get_voice_model.sh")
+        _kokoro = Kokoro(str(model), str(voices))
+    samples, sr = _kokoro.create(text, voice=voice, speed=speed, lang="en-us")
+    sf.write(str(out), samples, sr)
+
+
 def _espeak(text: str, out: Path) -> None:
     binary = shutil.which("espeak-ng") or shutil.which("espeak")
     if not binary:
@@ -62,12 +79,15 @@ def _word_times(text: str, start: float, end: float) -> list[Word]:
     return out
 
 
-def synthesize(narrations: list[str], workdir: Path, engine: str, voice: str, rate: str):
+def synthesize(narrations: list[str], workdir: Path, engine: str, voice: str, rate: str,
+               kokoro_voice: str = "af_heart", kokoro_speed: float = 1.1):
     workdir.mkdir(parents=True, exist_ok=True)
     clips, timings, t = [], [], 0.0
     for i, text in enumerate(narrations):
         raw = workdir / f"voice_{i}.{'mp3' if engine == 'edge' else 'wav'}"
-        if engine == "edge":
+        if engine == "kokoro":
+            _kokoro_tts(text, raw, kokoro_voice, kokoro_speed)
+        elif engine == "edge":
             try:
                 _edge(text, raw, voice, rate)
             except Exception as exc:
@@ -93,7 +113,7 @@ def synthesize(narrations: list[str], workdir: Path, engine: str, voice: str, ra
     audio = workdir / "voice.wav"
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listfile),
-         "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "44100", str(audio)],
+         "-ar", "44100", str(audio)],
         check=True,
     )
     return audio, timings

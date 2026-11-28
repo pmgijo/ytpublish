@@ -9,7 +9,8 @@ from pydantic import BaseModel, Field
 
 class Slide(BaseModel):
     kicker: str = Field(description="1-3 word label above the headline, e.g. 'BREAKING', 'WHY IT MATTERS'")
-    headline: str = Field(description="Big on-screen text, at most 8 words")
+    headline: str = Field(description="Big on-screen text, at most 8 words. Wrap the 1-2 most important words in *asterisks* to colour them.")
+    emoji: str = Field(description="One emoji that illustrates this slide, e.g. 🤖 🗳️ 🌍 ⚠️ 💰")
     narration: str = Field(description="What the voice says on this slide: 1-2 short spoken sentences")
 
 
@@ -41,6 +42,9 @@ Hard rules, because the channel must stay trustworthy and monetisable:
 - Credit the outlets in narration once (e.g. "according to the BBC") and in the description.
 - Plain spoken English, short sentences, no emojis in narration.
 - The last slide ends with a short call to follow for daily updates.
+
+Pacing: every slide must earn its place. Short punchy sentences, a new fact on each slide,
+and a "why it matters to you" beat before the end. No filler like "in today's video".
 """
 
 
