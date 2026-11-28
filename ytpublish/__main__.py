@@ -19,7 +19,7 @@ import yaml
 
 from . import news
 from .render import Renderer
-from .script import load_script, write_script
+from .script import choose_stories, load_script, write_script
 from .voice import synthesize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -129,8 +129,15 @@ def main() -> None:
             raise SystemExit(f"Missing YouTube secrets: {', '.join(missing)}")
 
     sc = cfg["script"]
+    candidates = ranked[:12]
+    try:
+        order = choose_stories([s.title for s in candidates], sc.get("picker_model", "claude-haiku-5-5"))
+        print(f"[run] picker kept {len(order)} of {len(candidates)} stories")
+        candidates = [candidates[i] for i in order] or candidates
+    except Exception as exc:
+        print(f"[run] story picker failed, using raw ranking: {exc}")
     made = 0
-    for story in ranked[:5]:
+    for story in candidates[:5]:
         if made >= cfg["youtube"]["max_uploads_per_run"]:
             break
         print(f"[run] story: {story.title} ({1 + len(story.related)} reports)")

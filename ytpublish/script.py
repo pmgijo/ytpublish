@@ -13,7 +13,7 @@ class Slide(BaseModel):
     emoji: str = Field(description="One emoji that illustrates this slide, e.g. 🤖 🗳️ 🌍 ⚠️ 💰")
     narration: str = Field(description="What the voice says on this slide: 1-2 short spoken sentences")
     layout: str = Field(description="'headline' (photo + big text), 'stat' (one huge number from the brief), or 'quote' (a short direct quote from the brief)")
-    image_query: str = Field(description="2-4 word Wikimedia Commons search for a real photo of the person, place, building or object on this slide, e.g. 'Jess Wilson politician', 'Parliament House Melbourne', 'Nvidia GPU'. Empty if nothing concrete.")
+    image_query: str = Field(description="2-4 word Wikimedia Commons search for a real photo of the place, building, flag or object on this slide (never a person), e.g. 'Parliament House Melbourne', 'Australian flag', 'Nvidia GPU'. Empty if nothing concrete.")
     stat_value: str = Field(description="For layout 'stat': the number exactly as in the brief, e.g. '52%', '$4.2B', '3x'. Otherwise empty.")
     stat_label: str = Field(description="For 'stat': what the number means, max 6 words. For 'quote': who said it. Otherwise empty.")
 
@@ -49,8 +49,8 @@ Hard rules, because the channel must stay trustworthy and monetisable:
 
 Visual variety: mix layouts. Use 'stat' only for a number that appears in the brief, and
 'quote' only for words the brief actually quotes. Give every slide an image_query naming
-something real and specific (a named person, a named place, a flag, a product), because the
-photo is what makes the video look like real news.
+something real and specific: a named place, building, flag, landmark, product or object.
+Do not search for photos of people; show the place or thing the story is about instead.
 
 Pacing: every slide must earn its place. Short punchy sentences, a new fact on each slide,
 and a "why it matters to you" beat before the end. No filler like "in today's video".
@@ -88,3 +88,33 @@ def load_script(path: str | Path) -> ShortScript:
         for k in ("image_query", "stat_value", "stat_label"):
             s.setdefault(k, "")
     return ShortScript.model_validate(data)
+
+
+class StoryPick(BaseModel):
+    order: list[int] = Field(description="Numbers of the suitable stories, best first. Leave out unsuitable ones.")
+
+
+PICK_PROMPT = """You choose stories for a YouTube Shorts channel about politics, world news, tech and AI.
+
+Prefer things happening in the world right now: events, launches, breakthroughs, decisions,
+new laws and policies, elections, protests, weather and natural events, market moves, and new
+technology and AI. Choose what happened and why it matters to viewers.
+
+Avoid stories that are mainly about an individual person: personal lives, scandals, accusations,
+crimes, court cases or deaths of named people, celebrity news, and feuds. A story that mentions a
+leader while being about a policy or an election result is fine.
+
+Reply with the numbers of the suitable stories, best first."""
+
+
+def choose_stories(titles: list[str], model: str) -> list[int]:
+    """Return indexes into `titles`, best first, leaving out person-centred stories."""
+    import anthropic
+
+    listing = "\n".join(f"{i}. {t}" for i, t in enumerate(titles))
+    response = anthropic.Anthropic().messages.parse(
+        model=model, max_tokens=1000, system=PICK_PROMPT,
+        messages=[{"role": "user", "content": listing}], output_format=StoryPick,
+    )
+    picks = response.parsed_output.order if response.parsed_output else []
+    return [i for i in dict.fromkeys(picks) if 0 <= i < len(titles)]
