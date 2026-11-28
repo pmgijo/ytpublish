@@ -1,0 +1,69 @@
+name: Publish news Short
+
+on:
+  schedule:
+    # Times are UTC. These land at about 7am, 12pm and 6pm Sydney (AEDT).
+    - cron: "0 20 * * *"
+    - cron: "0 1 * * *"
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Render only, don't upload"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to commit state/published.json (avoids repeating stories)
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-inter
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Make and publish a Short
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python -m ytpublish --dry-run
+          else
+            python -m ytpublish
+          fi
+
+      - name: Keep the rendered video for 7 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ github.run_id }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Remember what was published
+        if: success()
+        run: |
+          git config user.name "ytpublish-bot"
+          git config user.email "ytpublish-bot@users.noreply.github.com"
+          git add state/published.json
+          git diff --cached --quiet || (git commit -m "Record published Short" && git push)

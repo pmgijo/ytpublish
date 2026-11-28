@@ -1,0 +1,55 @@
+# ytpublish configuration. Values marked GUESS are starting points to tune.
+
+channel:
+  name: "Toolytips"            # shown on the end slide
+  handle: "@Toolytips2026"
+
+news:
+  # How far back a story can be and still count as "latest".
+  max_age_hours: 18            # GUESS
+  # Feeds are grouped by category; each category gets its own colour theme.
+  feeds:
+    politics:
+      - https://feeds.bbci.co.uk/news/politics/rss.xml
+      - https://www.theguardian.com/us-news/us-politics/rss
+      - https://www.theguardian.com/australia-news/australian-politics/rss
+      - https://www.aljazeera.com/xml/rss/all.xml
+    world:
+      - https://feeds.bbci.co.uk/news/world/rss.xml
+      - https://www.theguardian.com/world/rss
+      - https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-AU&gl=AU&ceid=AU:en
+    tech:
+      - https://feeds.bbci.co.uk/news/technology/rss.xml
+      - https://www.theguardian.com/technology/rss
+      - https://feeds.arstechnica.com/arstechnica/index
+      - https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-AU&gl=AU&ceid=AU:en
+    ai:
+      - https://techcrunch.com/category/artificial-intelligence/feed/
+      - https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+      - https://hnrss.org/frontpage?points=250
+  # Stories mentioning these words are skipped (graphic or brand-unsafe). GUESS
+  skip_keywords: [murder, killed, rape, suicide, beheaded, massacre, child abuse]
+
+script:
+  model: claude-opus-5-5
+  effort: medium
+  target_seconds: 40
+
+voice:
+  engine: edge          # edge (free, needs internet) | espeak (offline, robotic)
+  edge_voice: en-US-AndrewNeural   # GUESS: try en-AU-WilliamNeural for an Aussie voice
+  rate: "+8%"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+
+youtube:
+  # Unaudited API projects can only upload as private. Switch to "public"
+  # once Google approves the API audit for your project.
+  privacy: private
+  category_id: "25"     # News & Politics
+  default_language: en
+  contains_synthetic_media: true   # AI voice + AI script disclosure
+  max_uploads_per_run: 1
