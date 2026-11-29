@@ -55,7 +55,7 @@ python -m ytpublish             # the full run, including upload
 | `ytpublish/upload.py` | YouTube Data API v3 upload |
 | `config.yaml` | Feeds, voice, privacy, schedule-related settings |
 | `state/published.json` | Stories already used, so nothing is repeated |
-| `.github/workflows/publish.yml` | Runs 3 times a day on GitHub Actions |
+| `.github/workflows/publish.yml` | Runs 6 times a day on weekdays, 3 on weekends (GitHub Actions) |
 
 ## One-time setup to publish
 
