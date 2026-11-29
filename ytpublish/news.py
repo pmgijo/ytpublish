@@ -101,11 +101,11 @@ def _similar(a: Story, b: Story) -> bool:
 def rank(stories: list[Story], skip_keywords: list[str], already_done: set[str]) -> list[Story]:
     """Cluster near-duplicate headlines and score each cluster."""
     now = time.time()
-    skip = [k.lower() for k in skip_keywords]
+    skip = [re.compile(rf"\b{re.escape(k.lower())}\b") for k in skip_keywords]
     clusters: list[Story] = []
     for s in sorted(stories, key=lambda s: -s.published):
         text = (s.title + " " + s.summary).lower()
-        if any(k in text for k in skip):
+        if any(k.search(text) for k in skip):
             continue
         for lead in clusters:
             if _similar(lead, s):
@@ -119,8 +119,10 @@ def rank(stories: list[Story], skip_keywords: list[str], already_done: set[str])
         age_h = (now - c.published) / 3600
         # More outlets = more trending; newer = better. Weights are a GUESS.
         c.score = len(sources) * 3.0 + len(c.related) * 0.5 - age_h * 0.4
-        if c.category in ("ai", "politics"):
-            c.score += 0.5
+        # Single-outlet science/space/nature stories rarely cluster, so give
+        # them a head start; the Claude picker makes the final call.
+        if c.category in ("science", "space", "nature", "amazing", "ai"):
+            c.score += 2.0
     ranked = [c for c in clusters if c.key() not in already_done]
     ranked.sort(key=lambda c: -c.score)
     return ranked

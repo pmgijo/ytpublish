@@ -6,21 +6,30 @@ channel:
 
 news:
   # How far back a story can be and still count as "latest".
-  max_age_hours: 18            # GUESS
+  max_age_hours: 36            # GUESS
   # Feeds are grouped by category; each category gets its own colour theme.
   feeds:
-    politics:
-      - https://feeds.bbci.co.uk/news/politics/rss.xml
-      - https://www.theguardian.com/us-news/us-politics/rss
-      - https://www.theguardian.com/australia-news/australian-politics/rss
-      - https://www.aljazeera.com/xml/rss/all.xml
-    world:
-      - https://feeds.bbci.co.uk/news/world/rss.xml
+    science:
+      - https://feeds.bbci.co.uk/news/science_and_environment/rss.xml
+      - https://www.theguardian.com/science/rss
+      - https://www.sciencedaily.com/rss/top/science.xml
+      - https://www.livescience.com/feeds/all
+      - https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-AU&gl=AU&ceid=AU:en
+    space:
+      - https://www.space.com/feeds/all
+      - https://www.nasa.gov/news-release/feed/
+      - https://www.esa.int/rssfeed/Our_Activities/Space_Science
+    nature:
+      - https://www.theguardian.com/environment/wildlife/rss
+      - https://news.mongabay.com/feed/
+    amazing:
+      - https://www.goodnewsnetwork.org/feed/
+      - https://www.smithsonianmag.com/rss/latest_articles/
+      - https://newatlas.com/index.rss
       - https://www.theguardian.com/world/rss
-      - https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-AU&gl=AU&ceid=AU:en
+      - https://feeds.bbci.co.uk/news/world/rss.xml
     tech:
       - https://feeds.bbci.co.uk/news/technology/rss.xml
-      - https://www.theguardian.com/technology/rss
       - https://feeds.arstechnica.com/arstechnica/index
       - https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-AU&gl=AU&ceid=AU:en
     ai:
@@ -28,7 +37,10 @@ news:
       - https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
       - https://hnrss.org/frontpage?points=250
   # Stories mentioning these words are skipped (graphic or brand-unsafe). GUESS
-  skip_keywords: [murder, killed, rape, suicide, beheaded, massacre, child abuse]
+  skip_keywords: [murder, killed, kills, dead, death, dies, died, rape, suicide, beheaded, massacre,
+                  child abuse, shooting, stabbing, war, airstrike, missile, terror, bomb, explosion,
+                  election, trump, gaza, israel, ukraine, russia, abortion, immigration, protest,
+                  crash, disaster, earthquake victims, funeral, cancer, overdose]
 
 script:
   model: claude-opus-5-5

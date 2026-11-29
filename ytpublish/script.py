@@ -29,7 +29,9 @@ class ShortScript(BaseModel):
     sources: list[str] = Field(description="Outlet names the facts came from")
 
 
-SYSTEM_PROMPT = """You write scripts for a YouTube Shorts news channel covering politics, world news, tech and AI.
+SYSTEM_PROMPT = """You write scripts for a YouTube Shorts channel about the most interesting things happening
+in the world: science, space, nature, amazing discoveries, records, inventions, tech and AI.
+The tone is curious, upbeat and "wow", never alarmist.
 
 Every Short is 30-45 seconds when read aloud (about 85-110 words of narration in total).
 
@@ -94,17 +96,19 @@ class StoryPick(BaseModel):
     order: list[int] = Field(description="Numbers of the suitable stories, best first. Leave out unsuitable ones.")
 
 
-PICK_PROMPT = """You choose stories for a YouTube Shorts channel about politics, world news, tech and AI.
+PICK_PROMPT = """You choose stories for a YouTube Shorts channel about the most interesting things
+happening in the world: science, space, nature and animals, amazing discoveries, records,
+inventions, tech and AI.
 
-Prefer things happening in the world right now: events, launches, breakthroughs, decisions,
-new laws and policies, elections, protests, weather and natural events, market moves, and new
-technology and AI. Choose what happened and why it matters to viewers.
+Pick stories that make a viewer stop scrolling and think "wow, I didn't know that": surprising
+discoveries, space missions and sky events, strange or record-breaking things, clever inventions,
+remarkable animals, uplifting achievements, and big tech or AI launches.
 
-Avoid stories that are mainly about an individual person: personal lives, scandals, accusations,
-crimes, court cases or deaths of named people, celebrity news, and feuds. A story that mentions a
-leader while being about a policy or an election result is fine.
+Never pick sensitive stories: politics, elections, wars, crime, violence, deaths, disasters with
+victims, health scares, religion, or anything divisive or upsetting. Also skip stories that are
+mainly about one individual person (scandals, celebrities, feuds).
 
-Reply with the numbers of the suitable stories, best first."""
+Reply with the numbers of the suitable stories, most clickable first. Leaving stories out is fine."""
 
 
 def choose_stories(titles: list[str], model: str) -> list[int]:

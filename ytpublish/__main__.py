@@ -129,11 +129,11 @@ def main() -> None:
             raise SystemExit(f"Missing YouTube secrets: {', '.join(missing)}")
 
     sc = cfg["script"]
-    candidates = ranked[:12]
+    candidates = ranked[:30]
     try:
-        order = choose_stories([s.title for s in candidates], sc.get("picker_model", "claude-haiku-5-5"))
+        order = choose_stories([f"[{s.category}] {s.title}" for s in candidates], sc.get("picker_model", "claude-haiku-5-5"))
         print(f"[run] picker kept {len(order)} of {len(candidates)} stories")
-        candidates = [candidates[i] for i in order] or candidates
+        candidates = [candidates[i] for i in order]
     except Exception as exc:
         print(f"[run] story picker failed, using raw ranking: {exc}")
     made = 0
