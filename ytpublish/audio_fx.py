@@ -101,6 +101,42 @@ def music(seconds: float, bpm: float = 122, seed: int = 7) -> np.ndarray:
     return out / (np.abs(out).max() + 1e-9)
 
 
+def pad(seconds: float, seed: int = 0) -> np.ndarray:
+    """Calm, reverent bed: slow sine-pad chords (C - Am - F - G), no drums."""
+    rng = np.random.default_rng(seed)
+    progressions = [[(48, 55, 64, 67), (45, 52, 60, 64), (41, 48, 57, 60), (43, 50, 59, 62)],
+                    [(50, 57, 62, 66), (47, 54, 59, 62), (43, 50, 55, 59), (45, 52, 57, 61)]]
+    chords = progressions[int(rng.integers(len(progressions)))]
+    bar = 4.0
+    total = int(seconds * SR) + SR
+    out = np.zeros(total)
+    t, i = 0.0, 0
+    while t < seconds + bar:
+        n = int((bar + 1.5) * SR)  # overlap so chords blend into each other
+        x = np.arange(n) / SR
+        chord = np.zeros(n)
+        for m in chords[i % 4]:
+            f = note(m)
+            chord += np.sin(2 * np.pi * f * x) + 0.3 * np.sin(2 * np.pi * 2 * f * x + 0.5)
+            chord += 0.5 * np.sin(2 * np.pi * f * 1.004 * x)  # gentle chorus
+        env = np.minimum(1, x / 1.2) * np.minimum(1, (n / SR - x) / 1.5)
+        _add(out, chord * env * 0.08, int(t * SR))
+        # a soft bell note now and then
+        if i % 2 == 0:
+            bn = int(2.5 * SR)
+            bf = note(chords[i % 4][-1] + 12)
+            bx = np.arange(bn) / SR
+            bell = np.sin(2 * np.pi * bf * bx) * np.exp(-bx * 2.2) * 0.05
+            _add(out, bell, int((t + 1.0) * SR))
+        t += bar
+        i += 1
+    out = _lp(out[: int(seconds * SR)], 3000)
+    f = int(1.0 * SR)
+    out[:f] *= np.linspace(0, 1, f)
+    out[-f:] *= np.linspace(1, 0, f)
+    return out / (np.abs(out).max() + 1e-9)
+
+
 # ---------- sound effects ----------
 def whoosh(dur=0.45, seed=1):
     rng = np.random.default_rng(seed)

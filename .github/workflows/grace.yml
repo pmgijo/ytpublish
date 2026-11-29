@@ -1,0 +1,117 @@
+name: Publish Daily Grace Short
+
+on:
+  # Schedule is added once the sample is approved and the channel's
+  # YouTube secrets (GRACE_YT_*) are set.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Render only, don't upload"
+        type: boolean
+        default: true
+      theme:
+        description: "Optional story theme, e.g. 'a parable Jesus told'"
+        type: string
+        default: ""
+  push:
+    branches: [claude/project-thread-5qqpm0]
+    paths: [".github/workflows/grace.yml", "ytpublish/grace*.py", "config-grace.yaml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grace
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-inter fonts-crosextra-caladea
+
+      - name: Install a storybook serif font (optional)
+        run: sudo apt-get install -y fonts-ebgaramond || true
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Cache the voice model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-v1.0
+
+      - name: Download the voice model
+        run: scripts/get_voice_model.sh
+
+      - name: Restore calm background music
+        uses: actions/cache/restore@v4
+        with:
+          path: music-grace
+          key: freepd-music-grace-v1
+
+      - name: Download calm background music
+        run: python scripts/get_music.py --calm || true
+
+      - name: Save calm background music
+        if: hashFiles('music-grace/*.mp3') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: music-grace
+          key: freepd-music-grace-v1
+
+      - name: Make and publish a Daily Grace Short
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
+          # Use a separate Google Cloud project for this channel if you can: the
+          # upload quota (about 6 uploads a day) is per project, not per channel.
+          YT_CLIENT_ID: ${{ secrets.GRACE_YT_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.GRACE_YT_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.GRACE_YT_REFRESH_TOKEN }}
+          THEME: ${{ inputs.theme }}
+        run: |
+          args=""
+          [ "$DRY_RUN" = "true" ] && args="--dry-run"
+          [ -n "$THEME" ] && args="$args --theme \"$THEME\""
+          eval python -m ytpublish.grace $args
+
+      - name: Keep the rendered video for 7 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grace-${{ github.run_id }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Share dry-run preview as a draft release
+        if: success() && env.DRY_RUN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete grace-preview --yes --cleanup-tag 2>/dev/null || true
+          f=$(ls -t out/*/short.mp4 | head -1); d=$(dirname "$f")
+          cp "$f" grace-preview.mp4; cp "$d/thumbnail.jpg" grace-preview.jpg; cp "$d/script.json" grace-preview.json
+          gh release create grace-preview --draft --target "$GITHUB_SHA" --title "Daily Grace dry-run preview" \
+            --notes "Latest Daily Grace dry-run render (not uploaded)." grace-preview.mp4 grace-preview.jpg grace-preview.json
+
+      - name: Remember which stories were told
+        if: success() && env.DRY_RUN != 'true'
+        run: |
+          git config user.name "ytpublish-bot"
+          git config user.email "ytpublish-bot@users.noreply.github.com"
+          git add state/grace_published.json
+          git diff --cached --quiet || (git commit -m "Record Daily Grace Short" && git pull --rebase && git push)

@@ -18,6 +18,12 @@ PREFER = ("upbeat", "electronic", "happy", "pop", "world", "scoring", "comedy")
 OUT = Path(__file__).resolve().parent.parent / "music"
 WANT = 12
 UA = "ytpublish/0.4 (music fetch)"
+# `--calm` fills music-grace/ for the Daily Grace channel, from gentle categories only.
+CALM = "--calm" in sys.argv
+if CALM:
+    PREFER = ("romantic", "scoring", "piano", "classical", "ambient", "relax", "meditat", "inspir")
+    OUT = OUT.parent / "music-grace"
+    WANT = 8
 
 
 def get(url: str, timeout: int = 60) -> bytes:
@@ -47,7 +53,10 @@ def main() -> None:
     except Exception as exc:
         print(f"[music] cannot reach {HOME}: {exc}")
         return
-    links += mp3s
+    if not CALM:
+        links += mp3s
+    else:
+        pages = [p for p in pages if any(w in p.lower() for w in PREFER)]
     pages.sort(key=lambda p: (not any(w in p.lower() for w in PREFER), p))
     print(f"[music] {len(pages)} pages on the home page: {pages[:12]}")
     for page in pages[:10]:

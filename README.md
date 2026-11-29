@@ -93,3 +93,21 @@ python -m ytpublish             # the full run, including upload
 - **Monetisation.** YouTube can demonetise channels whose videos look
   mass-produced or repetitive. Varying topics and reviewing videos before they go
   public helps.
+
+## Daily Grace (second channel)
+
+`python -m ytpublish.grace` makes a Bible story Short for the Daily Grace channel
+(@dailygrace2027): Claude picks a story not told before and retells it as a short
+moral story (hook, story, lesson, verse from the public-domain World English Bible),
+each scene is painted by a free text-to-image service (Pollinations; classical
+public-domain paintings from Wikimedia Commons as fallback), then the same Kokoro
+voice and a calm music bed. Settings: `config-grace.yaml`. Workflow:
+`.github/workflows/grace.yml`. Stories told: `state/grace_published.json`.
+
+Secrets for this channel: `GRACE_YT_REFRESH_TOKEN` (sign in to the OAuth
+Playground as the Daily Grace channel). Ideally also `GRACE_YT_CLIENT_ID` and
+`GRACE_YT_CLIENT_SECRET` from a separate Google Cloud project, because the upload
+quota is per project; without them the NewsDrop client is reused. Optional:
+`POLLINATIONS_TOKEN` for higher image limits.
+
+`python -m ytpublish.grace --sample --no-paint` renders the bundled sample offline.
