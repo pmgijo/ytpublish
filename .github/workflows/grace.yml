@@ -1,8 +1,12 @@
 name: Publish Daily Grace Short
 
 on:
-  # Schedule is added once the sample is approved and the channel's
-  # YouTube secrets (GRACE_YT_*) are set.
+  schedule:
+    # Times are UTC; Sydney is UTC+11 (AEDT). 3 a day in Sydney: 6:37am, 12:37pm, 7:07pm.
+    # (During AEST, April-October, these land an hour earlier.)
+    - cron: "37 19 * * *"
+    - cron: "37 1 * * *"
+    - cron: "7 8 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -13,9 +17,6 @@ on:
         description: "Optional story theme, e.g. 'a parable Jesus told'"
         type: string
         default: ""
-  push:
-    branches: [claude/project-thread-5qqpm0]
-    paths: [".github/workflows/grace.yml", "ytpublish/grace*.py", "ytpublish/parable.py", "config-grace.yaml"]
 
 permissions:
   contents: write
@@ -29,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     steps:
       - uses: actions/checkout@v4
 
@@ -83,6 +84,10 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.GRACE_YT_REFRESH_TOKEN }}
           THEME: ${{ inputs.theme }}
         run: |
+          if [ "$DRY_RUN" != "true" ] && [ -z "$YT_REFRESH_TOKEN" ]; then
+            echo "GRACE_YT_REFRESH_TOKEN is not set yet: skipping this run."
+            exit 0
+          fi
           args=""
           [ "$DRY_RUN" = "true" ] && args="--dry-run"
           [ -n "$THEME" ] && args="$args --theme \"$THEME\""
