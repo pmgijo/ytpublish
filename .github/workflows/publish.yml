@@ -4,13 +4,11 @@ on:
   schedule:
     # Times are UTC; Sydney is UTC+11 (AEDT). Off the hour because GitHub often
     # delays or drops schedules set exactly on the hour. YouTube's default API
-    # quota (10,000 units, resets midnight Pacific) allows 6 uploads a day.
-    # Weekdays in Sydney: 6 a day at 8:17, 10:17am, 12:17, 2:17, 4:17, 6:17pm.
-    - cron: "17 21,23 * * 0-4"
-    - cron: "17 1,3,5,7 * * 1-5"
-    # Weekends in Sydney: 3 a day at 7:17am, 12:17pm, 6:17pm.
-    - cron: "17 20 * * 5,6"
-    - cron: "17 1,7 * * 6,0"
+    # quota (10,000 units, resets midnight Pacific) allows 6 uploads a day, and it
+    # is shared with the Daily Grace channel (grace.yml), so each gets 3 a day.
+    # Every day in Sydney: 8:17am, 1:17pm, 6:17pm.
+    - cron: "17 21 * * *"
+    - cron: "17 2,7 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
