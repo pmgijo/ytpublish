@@ -1,12 +1,12 @@
-"""Find freely licensed photos for each slide.
+"""Find visuals for each slide: stock video clips, NASA images, free photos.
 
-Source: Wikimedia Commons, which has openly licensed photos of most
-politicians, places, flags, buildings and tech products. Only public-domain
-and Creative Commons (CC0 / CC BY / CC BY-SA) files are used, and the author
-and licence are credited on screen and in the description.
-
-Optional: with PEXELS_API_KEY set, Pexels stock photos are tried as well
-(free licence, no attribution required) for generic scenes.
+Order of preference for each slide:
+1. Pexels stock video (needs PEXELS_API_KEY; free licence, commercial use OK,
+   no attribution required, credited anyway) - moving footage looks best.
+2. NASA Image Library for space and science stories (public domain).
+3. Wikimedia Commons photos (public domain / CC0 / CC BY / CC BY-SA, credited).
+4. Pexels stock photo.
+Photos of people and logos are avoided.
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
@@ -32,6 +33,10 @@ class Photo:
     image: Image.Image
     credit: str      # e.g. "Photo: Jane Doe, CC BY-SA 4.0, Wikimedia Commons"
     source_url: str
+    video: Path | None = None   # optional clip; `image` is then its first frame
+
+
+CACHE = Path(os.environ.get("YTPUBLISH_CACHE", "/tmp/ytpublish-media"))
 
 
 def _get(url: str, timeout: int = 20) -> bytes:
@@ -61,7 +66,7 @@ def commons_search(query: str, limit: int = 8) -> list[Photo]:
             continue
         if PEOPLE_HINTS.search(p.get("title", "")):
             continue  # official portraits and headshots: the channel avoids photos of people
-        if info.get("width", 0) < 800 or info.get("height", 0) < 500:
+        if info.get("width", 0) < 1200 or info.get("height", 0) < 800:
             continue
         artist = _clean(meta.get("Artist", {}).get("value", "")) or "Unknown"
         try:
@@ -74,43 +79,111 @@ def commons_search(query: str, limit: int = 8) -> list[Photo]:
     return out
 
 
-def pexels_search(query: str) -> list[Photo]:
+def _pexels(path: str, params: dict) -> dict:
     key = os.environ.get("PEXELS_API_KEY")
     if not key:
-        return []
-    url = "https://api.pexels.com/v1/search?" + urllib.parse.urlencode(
-        {"query": query, "orientation": "portrait", "per_page": 3})
+        return {}
+    url = f"https://api.pexels.com/{path}?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"Authorization": key, "User-Agent": UA})
     with urllib.request.urlopen(req, timeout=20) as r:
-        data = json.loads(r.read())
+        return json.loads(r.read())
+
+
+def pexels_videos(query: str) -> list[Photo]:
+    """Portrait stock clips, downloaded at about 1080p."""
+    data = _pexels("videos/search", {"query": query, "orientation": "portrait", "per_page": 5, "size": "medium"})
     out = []
-    for p in data.get("photos", [])[:1]:
-        img = Image.open(io.BytesIO(_get(p["src"]["large2x"]))).convert("RGB")
-        out.append(Photo(img, f"Photo: {p.get('photographer', 'Pexels')}, Pexels", p.get("url", "")))
+    for v in data.get("videos", []):
+        if v.get("duration", 0) < 4:
+            continue
+        files = [f for f in v.get("video_files", [])
+                 if f.get("file_type") == "video/mp4" and (f.get("height") or 0) >= 1280
+                 and (f.get("height") or 0) > (f.get("width") or 0)]
+        if not files:
+            continue
+        f = min(files, key=lambda f: abs((f.get("height") or 0) - 1920))
+        CACHE.mkdir(parents=True, exist_ok=True)
+        clip = CACHE / f"pexels-{v['id']}.mp4"
+        if not clip.exists():
+            clip.write_bytes(_get(f["link"], timeout=60))
+        still = CACHE / f"pexels-{v['id']}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.5", "-i", str(clip),
+                        "-frames:v", "1", str(still)], check=True)
+        who = (v.get("user") or {}).get("name", "Pexels")
+        out.append(Photo(Image.open(still).convert("RGB"), f"Video: {who[:40]}, Pexels", v.get("url", ""), clip))
+        if len(out) >= 2:
+            break
     return out
 
 
-def photos_for(queries: list[str], cache_dir: Path | None = None) -> list[Photo | None]:
-    """One photo per slide query; avoids repeating the same file twice in a row."""
+def pexels_photos(query: str) -> list[Photo]:
+    data = _pexels("v1/search", {"query": query, "orientation": "portrait", "per_page": 3})
+    out = []
+    for p in data.get("photos", [])[:2]:
+        img = Image.open(io.BytesIO(_get(p["src"]["large2x"]))).convert("RGB")
+        out.append(Photo(img, f"Photo: {p.get('photographer', 'Pexels')[:40]}, Pexels", p.get("url", "")))
+    return out
+
+
+def nasa_search(query: str) -> list[Photo]:
+    """NASA Image and Video Library: high-res, public domain."""
+    url = "https://images-api.nasa.gov/search?" + urllib.parse.urlencode({"q": query, "media_type": "image"})
+    items = json.loads(_get(url)).get("collection", {}).get("items", [])
+    out = []
+    for it in items[:6]:
+        meta = (it.get("data") or [{}])[0]
+        if PEOPLE_HINTS.search(meta.get("title", "")) or "portrait" in " ".join(meta.get("keywords", [])).lower():
+            continue
+        nasa_id = meta.get("nasa_id")
+        if not nasa_id:
+            continue
+        assets = json.loads(_get(f"https://images-api.nasa.gov/asset/{urllib.parse.quote(nasa_id)}"))
+        hrefs = [a["href"] for a in assets.get("collection", {}).get("items", [])]
+        pick = next((h for h in hrefs if "~large.jpg" in h), None) or next((h for h in hrefs if "~orig.jpg" in h), None)
+        if not pick:
+            continue
+        try:
+            img = Image.open(io.BytesIO(_get(pick.replace("http://", "https://"), timeout=40))).convert("RGB")
+        except Exception:
+            continue
+        if img.width < 1000 or img.height < 700:
+            continue
+        center = meta.get("center") or "NASA"
+        out.append(Photo(img, f"Image: NASA ({center}), public domain", f"https://images.nasa.gov/details/{nasa_id}"))
+        if len(out) >= 2:
+            break
+    return out
+
+
+def photos_for(queries: list[str], broll: list[str] | None = None, category: str = "") -> list[Photo | None]:
+    """One visual per slide; avoids repeating the same file twice."""
+    broll = broll or [""] * len(queries)
     results: list[Photo | None] = []
     used: set[str] = set()
-    for q in queries:
+    for q, b in zip(queries, broll):
+        b = b or q
+        plan = [(pexels_videos, b)]
+        if category in ("space", "science"):
+            plan.append((nasa_search, q))
+        plan += [(commons_search, q), (pexels_photos, b)]
         photo = None
-        if q:
-            for finder in (commons_search, pexels_search):
-                try:
-                    for cand in finder(q):
-                        if cand.source_url not in used:
-                            photo = cand
-                            break
-                except Exception as exc:
-                    print(f"[media] {finder.__name__}({q!r}) failed: {exc}")
-                if photo:
-                    break
+        for finder, query in plan:
+            if not query:
+                continue
+            try:
+                for cand in finder(query):
+                    if cand.source_url not in used:
+                        photo = cand
+                        break
+            except Exception as exc:
+                print(f"[media] {finder.__name__}({query!r}) failed: {exc}")
+            if photo:
+                break
         if photo:
             used.add(photo.source_url)
-            print(f"[media] {q!r} -> {photo.source_url}")
+            kind = "video" if photo.video else "photo"
+            print(f"[media] {q!r} / {b!r} -> {kind} {photo.source_url}")
         else:
-            print(f"[media] {q!r} -> no free photo, using graphic background")
+            print(f"[media] {q!r} -> nothing found, using graphic background")
         results.append(photo)
     return results

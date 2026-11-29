@@ -41,7 +41,8 @@ def build(script, cfg, outdir: Path, photos=None) -> tuple[Path, Path]:
     if photos is None:
         from .media import photos_for
 
-        photos = photos_for([s.image_query for s in script.slides])
+        photos = photos_for([s.image_query for s in script.slides],
+                            [getattr(s, "broll_query", "") for s in script.slides], script.category)
     credits = sorted({p.credit for p in photos if p})
     if credits and "Photo credits" not in script.description:
         script.description += "\n\nPhoto credits:\n" + "\n".join(
@@ -75,10 +76,17 @@ def mix_audio(voice_wav: Path, timings, duration: float, acfg: dict, workdir: Pa
     if voice.ndim > 1:
         voice = voice.mean(axis=1)
     assert sr == audio_fx.SR
+    track = None
+    tracks = sorted((ROOT / "music").glob("*.mp3"))
+    if acfg.get("music", True) and tracks:
+        pick = tracks[int(time.time() // 60) % len(tracks)]
+        track = audio_fx.load_track(pick, duration, seed=int(time.time()))
+        print(f"[music] {pick.name}" if track is not None else "[music] using generated music")
     if acfg.get("music", True) or acfg.get("sfx", True):
         mixed = audio_fx.mix(voice, [t.start for t in timings], duration,
                              music_db=acfg.get("music_db", -19) if acfg.get("music", True) else -120,
-                             sfx_db=acfg.get("sfx_db", -9) if acfg.get("sfx", True) else -120)
+                             sfx_db=acfg.get("sfx_db", -9) if acfg.get("sfx", True) else -120,
+                             track=track, duck_depth=acfg.get("duck_depth", 0.6))
     else:
         mixed = voice
     raw = workdir / "mix_raw.wav"

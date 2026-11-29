@@ -14,6 +14,7 @@ class Slide(BaseModel):
     narration: str = Field(description="What the voice says on this slide: 1-2 short spoken sentences")
     layout: str = Field(description="'headline' (photo + big text), 'stat' (one huge number from the brief), or 'quote' (a short direct quote from the brief)")
     image_query: str = Field(description="2-4 word Wikimedia Commons search for a real photo of the place, building, flag or object on this slide (never a person or a logo), e.g. 'Parliament House Melbourne', 'Australian flag', 'Nvidia GPU'. Empty if nothing concrete.")
+    broll_query: str = Field(description="2-3 word stock-footage search for a beautiful generic moving shot that fits this slide, e.g. 'asteroid space', 'ocean waves aerial', 'robot arm factory', 'city night timelapse'. No people's names.")
     stat_value: str = Field(description="For layout 'stat': the number exactly as in the brief, e.g. '52%', '$4.2B', '3x'. Otherwise empty.")
     stat_label: str = Field(description="For 'stat': what the number means, max 6 words. For 'quote': who said it. Otherwise empty.")
 
@@ -87,7 +88,7 @@ def load_script(path: str | Path) -> ShortScript:
     data = json.loads(Path(path).read_text())
     for s in data.get("slides", []):
         s.setdefault("layout", "headline")
-        for k in ("image_query", "stat_value", "stat_label"):
+        for k in ("image_query", "broll_query", "stat_value", "stat_label"):
             s.setdefault(k, "")
     return ShortScript.model_validate(data)
 

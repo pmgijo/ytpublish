@@ -138,8 +138,36 @@ def _add(buf: np.ndarray, x: np.ndarray, start: int) -> None:
     buf[start:end] += x[: end - start]
 
 
+def load_track(path, seconds: float, seed: int = 0) -> np.ndarray | None:
+    """Decode a music file to mono at SR, cut to `seconds` (looping if short), with fades."""
+    import subprocess
+
+    try:
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", str(SR),
+                              "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    except Exception as exc:
+        print(f"[music] could not decode {path}: {exc}")
+        return None
+    x = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+    if len(x) < SR * 5:
+        return None
+    n = int(seconds * SR)
+    rng = np.random.default_rng(seed)
+    # Skip a slow intro sometimes, but keep enough track left
+    start = int(rng.uniform(0, max(0, len(x) - n) * 0.4)) if len(x) > n else 0
+    x = x[start:]
+    while len(x) < n:
+        x = np.concatenate([x, x])
+    x = x[:n]
+    f = int(0.4 * SR)
+    x[:f] *= np.linspace(0, 1, f)
+    x[-int(1.0 * SR):] *= np.linspace(1, 0, int(1.0 * SR))
+    return x / (np.abs(x).max() + 1e-9)
+
+
 def mix(voice: np.ndarray, slide_starts: list[float], total_seconds: float,
-        music_db: float = -19, sfx_db: float = -9) -> np.ndarray:
+        music_db: float = -19, sfx_db: float = -9, track: np.ndarray | None = None,
+        duck_depth: float = 0.6) -> np.ndarray:
     """Voice + ducked music + transition SFX. All arrays mono at SR."""
     n = int(total_seconds * SR)
     out = np.zeros(n)
@@ -147,10 +175,12 @@ def mix(voice: np.ndarray, slide_starts: list[float], total_seconds: float,
     v[: min(n, len(voice))] = voice[:n]
 
     # Music ducks by ~8 dB while the voice is speaking
-    m = music(total_seconds)
+    m = track if track is not None else music(total_seconds)
+    if len(m) < n:
+        m = np.pad(m, (0, n - len(m)))
     env = _lp(np.abs(v), 8)
     env = env / (env.max() + 1e-9)
-    duck = 1 - 0.6 * np.clip(env * 4, 0, 1)
+    duck = 1 - duck_depth * np.clip(env * 4, 0, 1)
     out += m[:n] * duck * 10 ** (music_db / 20)
 
     fx = np.zeros(n)

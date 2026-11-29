@@ -52,12 +52,22 @@ jobs:
       - name: Download the voice model
         run: scripts/get_voice_model.sh
 
+      - name: Cache background music
+        uses: actions/cache@v4
+        with:
+          path: music
+          key: freepd-music-v1
+
+      - name: Download background music
+        run: python scripts/get_music.py || true
+
       - name: Make and publish a Short
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m ytpublish --dry-run

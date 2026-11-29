@@ -151,6 +151,7 @@ class Renderer:
         self.cap_font = _font("black", 82)
         self.cap_font_hot = _font("black", 96)
         self.rng = random.Random(1)
+        self._clip, self._clip_idx = None, -1
 
     # ---------- static parts ----------
     def _gradient_background(self) -> Image.Image:
@@ -315,7 +316,43 @@ class Renderer:
                 return i
         return len(self.t) - 1
 
-    def _background(self, idx: int, t: float, since: float) -> Image.Image:
+    def _video_frame(self, idx: int, since: float) -> Image.Image | None:
+        photo = self.photos[idx] if idx < len(self.photos) else None
+        if photo is None or getattr(photo, "video", None) is None:
+            return None
+        if self._clip_idx != idx:
+            self._close_clip()
+            vf = (f"scale={self.W}:{self.H}:force_original_aspect_ratio=increase,crop={self.W}:{self.H},"
+                  f"fps={self.fps},eq=contrast=1.08:saturation=1.15")
+            self._clip = subprocess.Popen(
+                ["ffmpeg", "-loglevel", "error", "-stream_loop", "-1", "-i", str(photo.video), "-an",
+                 "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                stdout=subprocess.PIPE)
+            self._clip_idx = idx
+        size = self.W * self.H * 3
+        buf = self._clip.stdout.read(size)
+        if len(buf) < size:
+            return None
+        img = Image.frombytes("RGB", (self.W, self.H), buf)
+        zoom = 1.0 + 0.07 * math.exp(-since * 7)  # punch on entry
+        if zoom > 1.002:
+            cw, ch = int(self.W / zoom), int(self.H / zoom)
+            x, y = (self.W - cw) // 2, (self.H - ch) // 2
+            img = img.crop((x, y, x + cw, y + ch)).resize((self.W, self.H), Image.BILINEAR)
+        return img
+
+    def _close_clip(self) -> None:
+        if self._clip is not None:
+            self._clip.stdout.close()
+            self._clip.kill()
+            self._clip.wait()
+        self._clip, self._clip_idx = None, -1
+
+    def _background(self, idx: int, t: float, since: float, still: bool = False) -> Image.Image:
+        if not still:
+            vid = self._video_frame(idx, since)
+            if vid is not None:
+                return vid
         art = self.art[idx]
         length = max(0.1, self.t[idx].end - self.t[idx].start)
         if art.bg is None:
@@ -507,8 +544,11 @@ class Renderer:
         ]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         total = int(self.duration * self.fps)
-        for n in range(total):
-            proc.stdin.write(self.frame(n / self.fps, n).tobytes())
+        try:
+            for n in range(total):
+                proc.stdin.write(self.frame(n / self.fps, n).tobytes())
+        finally:
+            self._close_clip()
         proc.stdin.close()
         if proc.wait() != 0:
             raise RuntimeError("ffmpeg failed")
@@ -518,7 +558,7 @@ class Renderer:
         """Cover: the hook photo, huge thumbnail text with the last line in the accent colour."""
         _, _, accent = self.theme
         art = self.art[0]
-        img = self._background(0, 0, 10).convert("RGBA")
+        img = self._background(0, 0, 10, still=True).convert("RGBA")
         img.alpha_composite(self.overlay)
         d = ImageDraw.Draw(img)
         max_w = self.W - 2 * SAFE_X
