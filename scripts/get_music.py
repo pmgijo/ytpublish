@@ -12,7 +12,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-PAGES = ["https://freepd.com/upbeat.php", "https://freepd.com/electronic.php", "https://freepd.com/world.php"]
+HOME = "https://freepd.com/"
+# Category pages whose names suggest an upbeat, news-friendly mood come first.
+PREFER = ("upbeat", "electronic", "happy", "pop", "world", "scoring", "comedy")
 OUT = Path(__file__).resolve().parent.parent / "music"
 WANT = 12
 UA = "ytpublish/0.4 (music fetch)"
@@ -24,6 +26,15 @@ def get(url: str, timeout: int = 60) -> bytes:
         return r.read()
 
 
+def page_links(url: str) -> tuple[list[str], list[str]]:
+    html = get(url).decode("utf-8", "ignore")
+    hrefs = [urllib.parse.urljoin(url, h) for h in re.findall(r'href=["\']([^"\'#]+)["\']', html)]
+    hrefs += [urllib.parse.urljoin(url, h) for h in re.findall(r'["\']([^"\']+\.mp3)["\']', html)]
+    mp3s = [h for h in hrefs if h.lower().endswith(".mp3")]
+    pages = [h for h in hrefs if h.startswith(HOME) and not h.lower().endswith(".mp3") and h != url]
+    return list(dict.fromkeys(mp3s)), list(dict.fromkeys(pages))
+
+
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     have = list(OUT.glob("*.mp3"))
@@ -31,16 +42,20 @@ def main() -> None:
         print(f"[music] {len(have)} tracks cached")
         return
     links: list[str] = []
-    for page in PAGES:
+    try:
+        mp3s, pages = page_links(HOME)
+    except Exception as exc:
+        print(f"[music] cannot reach {HOME}: {exc}")
+        return
+    links += mp3s
+    pages.sort(key=lambda p: (not any(w in p.lower() for w in PREFER), p))
+    print(f"[music] {len(pages)} pages on the home page: {pages[:12]}")
+    for page in pages[:10]:
         try:
-            html = get(page).decode("utf-8", "ignore")
+            more, _ = page_links(page)
+            links += [m for m in more if m not in links]
         except Exception as exc:
             print(f"[music] skip {page}: {exc}")
-            continue
-        for href in re.findall(r'["\']([^"\']+\.mp3)["\']', html):
-            url = urllib.parse.urljoin(page, href)
-            if url not in links:
-                links.append(url)
     print(f"[music] found {len(links)} tracks")
     for url in links:
         if len(list(OUT.glob("*.mp3"))) >= WANT:

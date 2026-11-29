@@ -52,14 +52,21 @@ jobs:
       - name: Download the voice model
         run: scripts/get_voice_model.sh
 
-      - name: Cache background music
-        uses: actions/cache@v4
+      - name: Restore background music
+        uses: actions/cache/restore@v4
         with:
           path: music
-          key: freepd-music-v1
+          key: freepd-music-v2
 
       - name: Download background music
         run: python scripts/get_music.py || true
+
+      - name: Save background music
+        if: hashFiles('music/*.mp3') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: music
+          key: freepd-music-v2
 
       - name: Make and publish a Short
         env:
