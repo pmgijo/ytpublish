@@ -81,12 +81,15 @@ What makes these work:
 - A test comes (rain, storm, dry season, long night) and the difference shows: the left side falls
   (health 0, pose 'lying' or 'slump') and the right side stands (pose 'kneel', 'stand' or 'arms_up').
 - End with the lesson for the viewer's life, one verse, and "Follow for more."
-- Hook first: a sharp question or contrast, e.g. "Two people. Same church. Only one survived the storm."
+- Hook first: a sharp question or contrast in your own words. Never reuse example sentences from
+  these instructions.
 
 Settings per beat: growth, depth and health are numbers 0-1; poses must be one of
 stand, walk, kneel, lean, slump, arms_up, carry, lying. Use 'carry' with the burden object.
 For a lamp, growth is the oil level and health is whether it is lit.
-Counters must keep the same words and only change the number, and should climb across beats.
+Counters must keep the same words and only change the number, and should climb across beats. They can
+show how often each side practises the habit (e.g. left 'DAY 48' while right reaches 'DAY 335'),
+so the numbers themselves tell the story.
 
 Faithfulness: the lesson must be true to Scripture. Quote the verse word for word from the World English
 Bible with the right reference. Warm and hopeful, never preachy, shaming, scary or divisive.
@@ -95,7 +98,7 @@ No denominational arguments or politics. No hashtags or emojis in narration.
 Pick a habit and object combination NOT in the list already used. Today's theme suggestion: {theme}."""
 
 THEMES = [
-    "daily prayer", "reading the Bible", "forgiveness", "gratitude", "trust instead of worry",
+    "reading the Bible", "daily prayer", "forgiveness", "gratitude", "trust instead of worry",
     "building life on Jesus' words (rock vs sand)", "being ready (the wise and foolish virgins' lamps)",
     "humility vs pride", "patience", "kindness and generosity", "guarding your words",
     "staying faithful in small things", "rest and the Sabbath", "hope in hard seasons",
@@ -108,7 +111,9 @@ def write_script(cfg: dict, used: list[str], theme: str) -> ParableScript:
     sc = cfg["script"]
     seconds = sc.get("target_seconds", 50)
     system = SYSTEM_PROMPT.format(seconds=seconds, words=int(seconds * 2.4), theme=theme)
-    used_text = "\n".join(f"- {u}" for u in used[-200:]) or "(none yet)"
+    # The reference reel already did prayer roots (Sunday only vs every day); never copy it.
+    used = ["SUNDAY ONLY vs EVERY DAY, tree (prayer roots)"] + list(used)
+    used_text = "\n".join(f"- {u}" for u in used[-200:])
     response = anthropic.Anthropic().beta.messages.parse(
         model=sc["model"], max_tokens=16000,
         betas=["server-side-fallback-2026-07-01"], fallbacks="default",
