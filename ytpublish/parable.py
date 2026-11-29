@@ -91,6 +91,10 @@ Counters must keep the same words and only change the number, and should climb a
 show how often each side practises the habit (e.g. left 'DAY 48' while right reaches 'DAY 335'),
 so the numbers themselves tell the story.
 
+Pure Bible: every idea must come straight from a specific Bible passage (a parable, a proverb, a
+psalm, a teaching of Jesus or the apostles, or a Bible story). No ideas from outside teachers, books
+or traditions, and nothing the Bible doesn't say.
+
 Faithfulness: the lesson must be true to Scripture. Quote the verse word for word from the World English
 Bible with the right reference. Warm and hopeful, never preachy, shaming, scary or divisive.
 No denominational arguments or politics. No hashtags or emojis in narration.
@@ -188,6 +192,7 @@ P = {
                   re=(-0.27, -0.1), rh=(-0.19, -0.14), lk=(0.2, -0.05), lf=(0.42, -0.03), rk=(0.2, -0.1), rf=(0.4, -0.08)),
 }
 FIG_H = 230
+TITLE_HOLD = 1.8   # seconds the opening title stays up (it doubles as the Shorts cover frame)
 
 
 @dataclass
@@ -636,13 +641,16 @@ class ParableRenderer:
         last = len(self.t) - 1
         if idx == last:
             self._end_card(frame, _ease((t - self.t[last].start - 0.4) / 0.9))
-        self._captions(d1, t, idx)
+        if t < TITLE_HOLD:  # cover frame: big title over the opening scene
+            self._title(frame, 1.0 if t < TITLE_HOLD - 0.4 else (TITLE_HOLD - t) / 0.4)
+        else:
+            self._captions(d1, t, idx)
         # brand at the very bottom of the frame area above the Shorts UI
         bf = self.counter_font
         brand = _spaced(self.channel)
         d1.text(((W - d1.textlength(brand, font=bf)) / 2, 150), brand, font=bf, fill=(120, 120, 116, 255))
         rgb = frame.convert("RGB")
-        fade = min(_ease(t / 0.4), _ease((self.duration - t) / 0.8))
+        fade = _ease((self.duration - t) / 0.8)  # no fade-in: the first frame is the cover
         if fade < 0.999:
             rgb = Image.blend(Image.new("RGB", rgb.size, (0, 0, 0)), rgb, fade)
         return rgb
@@ -662,6 +670,21 @@ class ParableRenderer:
         if proc.wait() != 0:
             raise RuntimeError("ffmpeg failed")
         return out
+
+    def _title(self, frame: Image.Image, a: float) -> None:
+        from .grace_render import _wrap
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        f = _font(78)
+        lines = _wrap(d, self.s.thumbnail_text.upper(), f, W - 140)
+        y = 590 - len(lines) * 46
+        for k, ln in enumerate(lines):
+            d.text(((W - d.textlength(ln, font=f)) / 2, y), ln, font=f,
+                   fill=GOLD if k == len(lines) - 1 else WHITE, stroke_width=6, stroke_fill=BG)
+            y += 94
+        if a < 0.999:
+            layer.putalpha(layer.getchannel("A").point(lambda v: int(v * max(0.0, a))))
+        frame.alpha_composite(layer)
 
     def thumbnail(self, out: Path) -> Path:
         # the moment of the test: end of the stormiest beat

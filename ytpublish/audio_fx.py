@@ -116,11 +116,19 @@ def pad(seconds: float, seed: int = 0) -> np.ndarray:
         x = np.arange(n) / SR
         chord = np.zeros(n)
         for m in chords[i % 4]:
-            f = note(m)
+            f = note(m + 12)  # an octave up so it is audible on phone speakers
             chord += np.sin(2 * np.pi * f * x) + 0.3 * np.sin(2 * np.pi * 2 * f * x + 0.5)
             chord += 0.5 * np.sin(2 * np.pi * f * 1.004 * x)  # gentle chorus
         env = np.minimum(1, x / 1.2) * np.minimum(1, (n / SR - x) / 1.5)
         _add(out, chord * env * 0.08, int(t * SR))
+        # gentle piano-like arpeggio, one note every half second
+        for k in range(8):
+            m = chords[i % 4][(k * 2 + k // 4) % 4] + 24
+            an = int(1.6 * SR)
+            ax = np.arange(an) / SR
+            f = note(m)
+            tone = np.sin(2 * np.pi * f * ax) + 0.25 * np.sin(2 * np.pi * 2 * f * ax)
+            _add(out, tone * np.exp(-ax * 3.0) * np.minimum(1, ax / 0.01) * 0.045, int((t + k * 0.5) * SR))
         # a soft bell note now and then
         if i % 2 == 0:
             bn = int(2.5 * SR)

@@ -37,8 +37,8 @@ audio:
   music: true
   music_dir: music-grace   # calm FreePD tracks (CC0); falls back to a generated soft pad
   generated: pad
-  music_db: -26            # music low, voice clear
-  duck_depth: 0.5
+  music_db: -17            # soft but audible under the voice (Gijo, 2026-11-29)
+  duck_depth: 0.45
   sfx: false
 
 video:
