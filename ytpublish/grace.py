@@ -276,7 +276,12 @@ def main() -> None:
     themes = mod.THEMES if mod else THEMES
     theme = args.theme or themes[len(state["published"]) % len(themes)]
     print(f"[grace] theme: {theme}")
+    queued = sorted((ROOT / "queue" / "grace").glob("*.json"))
     for attempt in range(3):
+        if queued:  # approved scripts waiting to be posted go first
+            script = Script.model_validate_json(queued[0].read_text())
+            print(f"[grace] posting queued script {queued[0].name}")
+            break
         script = (mod.write_script if mod else write_script)(cfg, told, theme)
         if script.story_key not in keys:
             break
@@ -298,6 +303,8 @@ def main() -> None:
                                         if hasattr(script, "left_label") else "")})
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(state, indent=2) + "\n")
+    if queued and script.story_key == Script.model_validate_json(queued[0].read_text()).story_key:
+        queued[0].unlink()
 
 
 if __name__ == "__main__":
