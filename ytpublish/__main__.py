@@ -83,11 +83,13 @@ def mix_audio(voice_wav: Path, timings, duration: float, acfg: dict, workdir: Pa
         voice = voice.mean(axis=1)
     assert sr == audio_fx.SR
     track = None
-    tracks = sorted((ROOT / "music").glob("*.mp3"))
+    tracks = sorted((ROOT / acfg.get("music_dir", "music")).glob("*.mp3"))
     if acfg.get("music", True) and tracks:
         pick = tracks[int(time.time() // 60) % len(tracks)]
         track = audio_fx.load_track(pick, duration, seed=int(time.time()))
         print(f"[music] {pick.name}" if track is not None else "[music] using generated music")
+    if track is None and acfg.get("generated") == "pad":
+        track = audio_fx.pad(duration, seed=int(time.time()))
     if acfg.get("music", True) or acfg.get("sfx", True):
         mixed = audio_fx.mix(voice, [t.start for t in timings], duration,
                              music_db=acfg.get("music_db", -19) if acfg.get("music", True) else -120,
