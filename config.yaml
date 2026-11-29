@@ -60,10 +60,10 @@ voice:
 
 audio:
   music: true      # royalty-free FreePD track from music/ (CC0), else a generated beat
-  music_db: -13            # louder music bed (was -19)
-  duck_depth: 0.45         # how much music dips under the voice (0-1)
+  music_db: -24            # music stays low under the voice
+  duck_depth: 0.6          # how much music dips while the voice speaks (0-1)
   sfx: true        # whoosh on slide changes, impact on the hook
-  sfx_db: -9
+  sfx_db: -14
 
 video:
   width: 1080

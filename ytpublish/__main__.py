@@ -72,7 +72,13 @@ def mix_audio(voice_wav: Path, timings, duration: float, acfg: dict, workdir: Pa
 
     from . import audio_fx
 
-    voice, sr = sf.read(str(voice_wav), always_2d=False)
+    # Clearer voice: cut rumble, lift presence, even out the level
+    clear = workdir / "voice_clear.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(voice_wav), "-af",
+                    "highpass=f=90,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3,"
+                    "acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2",
+                    str(clear)], check=True)
+    voice, sr = sf.read(str(clear), always_2d=False)
     if voice.ndim > 1:
         voice = voice.mean(axis=1)
     assert sr == audio_fx.SR
