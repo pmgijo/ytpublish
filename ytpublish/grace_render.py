@@ -162,7 +162,7 @@ class GraceRenderer:
         size_v = 54
         while size_v > 36:
             vf = _font(SERIF_ITALIC, size_v)
-            vlines = _wrap(d, f"“{self.s.verse_text}”", vf, max_w)
+            vlines = _wrap(d, "“" + self.s.verse_text.strip().strip('"“”') + "”", vf, max_w)
             if len(vlines) <= 6:
                 break
             size_v -= 3
@@ -186,7 +186,7 @@ class GraceRenderer:
             w = d.textlength(ln, font=vf)
             d.text(((self.W - w) / 2, y), ln, font=vf, fill=CREAM + (255,))
             y += int(vf.size * 1.25)
-        ref = "— " + (getattr(self.s, "verse_reference", "") or self.s.bible_reference)
+        ref = (getattr(self.s, "verse_reference", "") or self.s.bible_reference)
         w = d.textlength(ref, font=self.ref_font)
         d.text(((self.W - w) / 2, y + 20), ref, font=self.ref_font, fill=GOLD + (255,))
         return layer
