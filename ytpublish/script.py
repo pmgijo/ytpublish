@@ -13,7 +13,7 @@ class Slide(BaseModel):
     emoji: str = Field(description="One emoji that illustrates this slide, e.g. 🤖 🗳️ 🌍 ⚠️ 💰")
     narration: str = Field(description="What the voice says on this slide: 1-2 short spoken sentences")
     layout: str = Field(description="'headline' (photo + big text), 'stat' (one huge number from the brief), or 'quote' (a short direct quote from the brief)")
-    image_query: str = Field(description="2-4 word Wikimedia Commons search for a real photo of the place, building, flag or object on this slide (never a person), e.g. 'Parliament House Melbourne', 'Australian flag', 'Nvidia GPU'. Empty if nothing concrete.")
+    image_query: str = Field(description="2-4 word Wikimedia Commons search for a real photo of the place, building, flag or object on this slide (never a person or a logo), e.g. 'Parliament House Melbourne', 'Australian flag', 'Nvidia GPU'. Empty if nothing concrete.")
     stat_value: str = Field(description="For layout 'stat': the number exactly as in the brief, e.g. '52%', '$4.2B', '3x'. Otherwise empty.")
     stat_label: str = Field(description="For 'stat': what the number means, max 6 words. For 'quote': who said it. Otherwise empty.")
 
@@ -52,7 +52,7 @@ Hard rules, because the channel must stay trustworthy and monetisable:
 Visual variety: mix layouts. Use 'stat' only for a number that appears in the brief, and
 'quote' only for words the brief actually quotes. Give every slide an image_query naming
 something real and specific: a named place, building, flag, landmark, product or object.
-Do not search for photos of people; show the place or thing the story is about instead.
+Do not search for photos of people or for logos; show the place, object or scene the story is about instead.
 
 Pacing: every slide must earn its place. Short punchy sentences, a new fact on each slide,
 and a "why it matters to you" beat before the end. No filler like "in today's video".

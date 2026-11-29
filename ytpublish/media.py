@@ -23,6 +23,7 @@ from PIL import Image
 
 UA = "ytpublish/0.3 (automated news shorts; contact via GitHub repo)"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
+PEOPLE_HINTS = re.compile(r"portrait|headshot|official photo|selfie|\blogo\b", re.I)
 OK_LICENSES = re.compile(r"^(cc0|public domain|pd|cc by(-sa)?( \d\.\d)?)", re.I)
 
 
@@ -58,6 +59,8 @@ def commons_search(query: str, limit: int = 8) -> list[Photo]:
         lic = _clean(meta.get("LicenseShortName", {}).get("value", ""))
         if not OK_LICENSES.match(lic):
             continue
+        if PEOPLE_HINTS.search(p.get("title", "")):
+            continue  # official portraits and headshots: the channel avoids photos of people
         if info.get("width", 0) < 800 or info.get("height", 0) < 500:
             continue
         artist = _clean(meta.get("Artist", {}).get("value", "")) or "Unknown"
