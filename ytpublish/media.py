@@ -134,6 +134,12 @@ def nasa_search(query: str) -> list[Photo]:
         meta = (it.get("data") or [{}])[0]
         if PEOPLE_HINTS.search(meta.get("title", "")) or "portrait" in " ".join(meta.get("keywords", [])).lower():
             continue
+        words = {w for w in re.findall(r"[a-z0-9]+", query.lower()) if len(w) > 2}
+        text = (meta.get("title", "") + " " + " ".join(meta.get("keywords", []))).lower()
+        if words and sum(w in text for w in words) < max(1, len(words) - 1):
+            continue  # NASA search is loose; keep only images whose title/keywords match the query
+        if re.search(r"wildlife|bird|turtle|alligator", text) and not re.search(r"wildlife|bird|turtle|alligator", query.lower()):
+            continue
         nasa_id = meta.get("nasa_id")
         if not nasa_id:
             continue
