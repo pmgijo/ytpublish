@@ -15,7 +15,7 @@ on:
         default: ""
   push:
     branches: [claude/project-thread-5qqpm0]
-    paths: [".github/workflows/grace.yml", "ytpublish/grace*.py", "config-grace.yaml"]
+    paths: [".github/workflows/grace.yml", "ytpublish/grace*.py", "ytpublish/parable.py", "config-grace.yaml"]
 
 permissions:
   contents: write

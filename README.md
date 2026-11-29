@@ -96,7 +96,14 @@ python -m ytpublish             # the full run, including upload
 
 ## Daily Grace (second channel)
 
-`python -m ytpublish.grace` makes a Bible story Short for the Daily Grace channel
+Default style (`style: parable` in `config-grace.yaml`, code in `ytpublish/parable.py`):
+a black-and-white animation drawn in code. Two habits side by side ("SUNDAY ONLY" vs
+"EVERY DAY") with stick figures, an object that grows (tree with roots, house on a
+foundation, oil lamp, plant, or a burden), day counters that tick up, then a storm or
+long night that tests them: the weak side falls, the strong side stands, and the
+hidden truth and a verse close it. No image service needed.
+
+The older `style: painted` mode: `python -m ytpublish.grace` makes a Bible story Short for the Daily Grace channel
 (@dailygrace2027): Claude picks a story not told before and retells it as a short
 moral story (hook, story, lesson, verse from the public-domain World English Bible),
 each scene is painted by a free text-to-image service (Pollinations; classical

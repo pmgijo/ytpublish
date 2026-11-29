@@ -209,6 +209,26 @@ def build(script: GraceScript, cfg: dict, outdir: Path, paintings=None):
     return video, thumb
 
 
+def build_parable(script, cfg: dict, outdir: Path):
+    from .parable import ParableRenderer
+
+    outdir.mkdir(parents=True, exist_ok=True)
+    script.description += "\n\nAnimated parable. Narration is an AI voice."
+    (outdir / "script.json").write_text(script.model_dump_json(indent=2))
+    v = cfg["voice"]
+    voice, timings = synthesize(
+        [b.narration for b in script.beats], outdir / "audio", v["engine"], v.get("edge_voice", ""),
+        v.get("rate", "+0%"), v.get("kokoro_voice", "af_heart"), v.get("kokoro_speed", 1.0),
+    )
+    r = ParableRenderer(script, timings, cfg["channel"]["name"], cfg["video"]["fps"])
+    audio = mix_audio(voice, timings, r.duration, cfg.get("audio", {}), outdir / "audio")
+    t0 = time.time()
+    video = r.render(audio, outdir / "short.mp4")
+    thumb = r.thumbnail(outdir / "thumbnail.jpg")
+    print(f"[render] {video} ({r.duration:.1f}s video, rendered in {time.time() - t0:.0f}s)")
+    return video, thumb
+
+
 def load_state() -> dict:
     return json.loads(STATE.read_text()) if STATE.exists() else {"published": []}
 
@@ -225,6 +245,18 @@ def main() -> None:
     cfg = yaml.safe_load(Path(args.config).read_text())
     stamp = time.strftime("%Y%m%d-%H%M%S")
 
+    style = cfg.get("style", "parable")
+    if style == "parable":
+        from . import parable as mod
+        Script, build_fn, sample = mod.ParableScript, build_parable, "parable_sample.json"
+    else:
+        mod = None
+        Script, build_fn, sample = GraceScript, build, "grace_sample.json"
+
+    if args.sample and style == "parable":
+        script = Script.model_validate_json((ROOT / "samples" / sample).read_text())
+        build_fn(script, cfg, Path(args.out) / f"grace-sample-{stamp}")
+        return
     if args.sample:
         script = GraceScript.model_validate_json((ROOT / "samples" / "grace_sample.json").read_text())
         build(script, cfg, Path(args.out) / f"grace-sample-{stamp}",
@@ -239,19 +271,20 @@ def main() -> None:
             raise SystemExit(f"Missing YouTube secrets for Daily Grace: {', '.join(missing)}")
 
     state = load_state()
-    told = [f"{p['title']} ({p.get('reference', '')})" for p in state["published"]]
+    told = [f"{p['title']} ({p.get('reference', '')}) {p.get('pair', '')}".strip() for p in state["published"]]
     keys = {p["key"] for p in state["published"]}
-    theme = args.theme or THEMES[len(state["published"]) % len(THEMES)]
+    themes = mod.THEMES if mod else THEMES
+    theme = args.theme or themes[len(state["published"]) % len(themes)]
     print(f"[grace] theme: {theme}")
     for attempt in range(3):
-        script = write_script(cfg, told, theme)
+        script = (mod.write_script if mod else write_script)(cfg, told, theme)
         if script.story_key not in keys:
             break
         told.append(f"{script.story_title} ({script.bible_reference})")
         print(f"[grace] {script.story_key} was already told, asking again")
     print(f"[grace] story: {script.story_title} ({script.bible_reference})")
     outdir = Path(args.out) / f"grace-{stamp}-{re.sub(r'[^a-z0-9-]', '', script.story_key.lower())[:40]}"
-    video, thumb = build(script, cfg, outdir)
+    video, thumb = build_fn(script, cfg, outdir)
     if args.dry_run:
         return
     from .upload import upload
@@ -260,7 +293,9 @@ def main() -> None:
     vid = upload(video, thumb, script.title, script.description, script.tags,
                  y["privacy"], y["category_id"], y["default_language"], y["contains_synthetic_media"])
     state["published"].append({"key": script.story_key, "title": script.story_title,
-                               "reference": script.bible_reference, "video_id": vid, "at": stamp})
+                               "reference": script.bible_reference, "video_id": vid, "at": stamp,
+                               "pair": (f"{script.left_label} vs {script.right_label}, {script.object}"
+                                        if hasattr(script, "left_label") else "")})
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(state, indent=2) + "\n")
 
