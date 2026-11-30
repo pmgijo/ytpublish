@@ -2,15 +2,10 @@ name: Publish news Short
 
 on:
   schedule:
-    # Times are UTC; Sydney is UTC+11 (AEDT). Off the hour because GitHub often
-    # delays or drops schedules set exactly on the hour. YouTube's default API
-    # quota (10,000 units, resets midnight Pacific) allows 6 uploads a day.
-    # Weekdays in Sydney: 6 a day at 8:17, 10:17am, 12:17, 2:17, 4:17, 6:17pm.
-    - cron: "17 21,23 * * 0-4"
-    - cron: "17 1,3,5,7 * * 1-5"
-    # Weekends in Sydney: 3 a day at 7:17am, 12:17pm, 6:17pm.
-    - cron: "17 20 * * 5,6"
-    - cron: "17 1,7 * * 6,0"
+    # GitHub's cron often runs late or skips slots, so wake every 20 minutes
+    # and let scripts/due.py decide whether a Short is due (posting hours,
+    # daily limit, spacing). Limits are set in the "gate" job below.
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -26,7 +21,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      due: ${{ steps.due.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            state
+      - id: due
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"; echo "[due] manual run"
+          else
+            # Sydney time: weekdays 6 posts 8am-7pm, weekends 3 posts 7am-7pm
+            python3 scripts/due.py --state state/published.json --tz Australia/Sydney \
+              --start 8 --end 19 --weekday-max 6 --weekend-max 3 --gap 100
+          fi
+
   publish:
+    needs: gate
+    if: needs.gate.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
