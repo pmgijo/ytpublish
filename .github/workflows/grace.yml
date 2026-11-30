@@ -40,10 +40,10 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "due=true" >> "$GITHUB_OUTPUT"; echo "[due] manual run"
           else
-            # Sydney time, 6am-8pm. Shares the YouTube API quota (6 uploads/day)
-            # with NewsDrop, so keep NewsDrop + Daily Grace at 6 or fewer a day.
+            # Sydney time, 6am-8pm, 3 a day. Daily Grace uploads through its own
+            # Google project (GRACE_YT_* secrets), so it has its own API quota.
             python3 scripts/due.py --state state/grace_published.json --tz Australia/Sydney \
-              --start 6 --end 20 --weekday-max 2 --weekend-max 3 --gap 240
+              --start 6 --end 20 --weekday-max 3 --weekend-max 3 --gap 180
           fi
 
   publish:
