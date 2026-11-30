@@ -2,11 +2,9 @@ name: Publish Daily Grace Short
 
 on:
   schedule:
-    # Times are UTC; Sydney is UTC+11 (AEDT). 3 a day in Sydney: 6:37am, 12:37pm, 7:07pm.
-    # (During AEST, April-October, these land an hour earlier.)
-    - cron: "37 19 * * *"
-    - cron: "37 1 * * *"
-    - cron: "7 8 * * *"
+    # GitHub's cron often runs late or skips slots, so wake every 20 minutes
+    # and let scripts/due.py decide whether a Short is due (see "gate" below).
+    - cron: "17,37,57 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -26,7 +24,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      due: ${{ steps.due.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            state
+      - id: due
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"; echo "[due] manual run"
+          else
+            # Sydney time, 6am-8pm. Shares the YouTube API quota (6 uploads/day)
+            # with NewsDrop, so keep NewsDrop + Daily Grace at 6 or fewer a day.
+            python3 scripts/due.py --state state/grace_published.json --tz Australia/Sydney \
+              --start 6 --end 20 --weekday-max 2 --weekend-max 3 --gap 240
+          fi
+
   publish:
+    needs: gate
+    if: needs.gate.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
