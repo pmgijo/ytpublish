@@ -5,6 +5,11 @@ on:
     # GitHub's cron often runs late or skips slots, so wake every 20 minutes
     # and let scripts/due.py decide whether a Short is due (see "gate" below).
     - cron: "17,37,57 * * * *"
+  # An outside scheduler can also wake the gate (GitHub's own cron has been
+  # firing only once or twice a day for this repo):
+  #   POST /repos/pmgijo/ytpublish/dispatches {"event_type": "tick"}
+  repository_dispatch:
+    types: [tick]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -140,5 +145,8 @@ jobs:
         run: |
           git config user.name "ytpublish-bot"
           git config user.email "ytpublish-bot@users.noreply.github.com"
-          git add -A state/grace_published.json queue/grace
+          git add -A state/grace_published.json
+          # queue/grace disappears once its last queued story is used, so only
+          # stage it when it still exists or is still tracked.
+          if [ -e queue/grace ] || [ -n "$(git ls-files queue/grace)" ]; then git add -A queue/grace; fi
           git diff --cached --quiet || (git commit -m "Record Daily Grace Short" && git pull --rebase && git push)

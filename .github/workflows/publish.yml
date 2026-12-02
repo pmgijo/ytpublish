@@ -6,6 +6,11 @@ on:
     # and let scripts/due.py decide whether a Short is due (posting hours,
     # daily limit, spacing). Limits are set in the "gate" job below.
     - cron: "7,27,47 * * * *"
+  # An outside scheduler can also wake the gate (GitHub's own cron has been
+  # firing only once or twice a day for this repo):
+  #   POST /repos/pmgijo/ytpublish/dispatches {"event_type": "tick"}
+  repository_dispatch:
+    types: [tick]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -37,10 +42,10 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "due=true" >> "$GITHUB_OUTPUT"; echo "[due] manual run"
           else
-            # Sydney time, 8am-7pm: 6 a weekday, 3 a weekend day (the YouTube API
-            # quota of this Google project allows about 6 uploads a day).
+            # Sydney time, 8am-7pm: 3 a day, every day, about 3.5 hours apart
+            # (the YouTube API quota of this Google project allows about 6).
             python3 scripts/due.py --state state/published.json --tz Australia/Sydney \
-              --start 8 --end 19 --weekday-max 6 --weekend-max 3 --gap 100
+              --start 8 --end 19 --weekday-max 3 --weekend-max 3 --gap 200
           fi
 
   publish:

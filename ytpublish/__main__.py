@@ -170,12 +170,13 @@ def main() -> None:
         video, thumb = build(script, cfg, outdir)
         entry = {"key": story.key(), "title": script.title, "at": stamp}
         if not args.dry_run:
-            from .upload import upload
+            from .upload import choose_privacy, upload
 
             y = cfg["youtube"]
+            entry["privacy"] = choose_privacy(y["privacy"], state)
             entry["video_id"] = upload(
                 video, thumb, script.title, script.description, script.tags,
-                y["privacy"], y["category_id"], y["default_language"], y["contains_synthetic_media"],
+                entry["privacy"], y["category_id"], y["default_language"], y["contains_synthetic_media"],
             )
             state["published"].append(entry)
             save_state(state)

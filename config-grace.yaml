@@ -47,7 +47,7 @@ video:
   fps: 30
 
 youtube:
-  privacy: private         # until the Google API audit is approved
+  privacy: public          # falls back to private if YouTube locks it (API audit)
   category_id: "22"        # People & Blogs
   default_language: en
   contains_synthetic_media: true
