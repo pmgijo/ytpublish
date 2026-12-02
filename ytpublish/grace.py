@@ -292,13 +292,15 @@ def main() -> None:
     video, thumb = build_fn(script, cfg, outdir)
     if args.dry_run:
         return
-    from .upload import upload
+    from .upload import choose_privacy, upload
 
     y = cfg["youtube"]
+    privacy = choose_privacy(y["privacy"], state)
     vid = upload(video, thumb, script.title, script.description, script.tags,
-                 y["privacy"], y["category_id"], y["default_language"], y["contains_synthetic_media"])
+                 privacy, y["category_id"], y["default_language"], y["contains_synthetic_media"])
     state["published"].append({"key": script.story_key, "title": script.story_title,
                                "reference": script.bible_reference, "video_id": vid, "at": stamp,
+                               "privacy": privacy,
                                "pair": (f"{script.left_label} vs {script.right_label}, {script.object}"
                                         if hasattr(script, "left_label") else "")})
     STATE.parent.mkdir(exist_ok=True)

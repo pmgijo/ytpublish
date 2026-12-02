@@ -71,9 +71,10 @@ video:
   fps: 30
 
 youtube:
-  # Unaudited API projects can only upload as private. Switch to "public"
-  # once Google approves the API audit for your project.
-  privacy: private
+  # Post straight to public. YouTube locks uploads from API projects that
+  # haven't passed Google's API audit to private; if that happens the uploader
+  # notices and falls back to private (see choose_privacy in upload.py).
+  privacy: public
   category_id: "25"     # News & Politics
   default_language: en
   contains_synthetic_media: true   # AI voice + AI script disclosure
