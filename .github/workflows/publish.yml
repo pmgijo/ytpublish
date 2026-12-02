@@ -6,6 +6,11 @@ on:
     # and let scripts/due.py decide whether a Short is due (posting hours,
     # daily limit, spacing). Limits are set in the "gate" job below.
     - cron: "7,27,47 * * * *"
+  # An outside scheduler can also wake the gate (GitHub's own cron has been
+  # firing only once or twice a day for this repo):
+  #   POST /repos/pmgijo/ytpublish/dispatches {"event_type": "tick"}
+  repository_dispatch:
+    types: [tick]
   workflow_dispatch:
     inputs:
       dry_run:
