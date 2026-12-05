@@ -238,7 +238,7 @@ def write_script(cfg: dict, used: list[str], theme: str, article: dict | None = 
     system = SYSTEM_PROMPT.format(seconds=seconds, words=int(seconds * 2.4), source=source)
     used_text = "\n".join(f"- {u}" for u in used[-200:]) or "(none yet)"
     response = anthropic.Anthropic().beta.messages.parse(
-        model=sc["model"], max_tokens=24000,
+        model=sc["model"], max_tokens=16000, timeout=600,
         betas=["server-side-fallback-2026-07-01"], fallbacks="default",
         output_config={"effort": sc.get("effort", "medium")},
         system=system,
