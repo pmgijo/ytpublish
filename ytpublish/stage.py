@@ -237,17 +237,39 @@ def write_script(cfg: dict, used: list[str], theme: str, article: dict | None = 
               else PURE_BIBLE.format(theme=theme))
     system = SYSTEM_PROMPT.format(seconds=seconds, words=int(seconds * 2.4), source=source)
     used_text = "\n".join(f"- {u}" for u in used[-200:]) or "(none yet)"
-    response = anthropic.Anthropic().beta.messages.parse(
+    response = anthropic.Anthropic().beta.messages.create(
         model=sc["model"], max_tokens=16000, timeout=600,
         betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-        output_config={"effort": sc.get("effort", "medium")},
+        output_config={"effort": sc.get("effort", "medium"),
+                       "format": {"type": "json_schema", "schema": strict_schema(StageScript)}},
         system=system,
         messages=[{"role": "user", "content": f"Already used:\n{used_text}\n\nDirect today's Short."}],
-        output_format=StageScript,
     )
-    if response.stop_reason == "refusal" or response.parsed_output is None:
-        raise RuntimeError(f"Script generation stopped: {response.stop_reason}")
-    return response.parsed_output
+    if response.stop_reason == "refusal":
+        raise RuntimeError("Script generation stopped: refusal")
+    text = "".join(b.text for b in response.content if getattr(b, "type", "") == "text")
+    return StageScript.model_validate_json(text)
+
+
+def strict_schema(model) -> dict:
+    """JSON schema with every field required and no defaults (optional fields make the
+    structured-output grammar too complex for the API)."""
+    schema = model.model_json_schema()
+
+    def walk(node):
+        if isinstance(node, dict):
+            node.pop("default", None)
+            node.pop("title", None)
+            if node.get("type") == "object" and "properties" in node:
+                node["required"] = list(node["properties"])
+                node["additionalProperties"] = False
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(schema)
+    return schema
 
 
 # ---------------------------------------------------------------- cfcindia.com
