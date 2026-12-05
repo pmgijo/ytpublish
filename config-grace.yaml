@@ -8,12 +8,18 @@ channel:
 # parable: code-drawn black-and-white animation (two habits side by side, stick figures,
 #           roots/houses/lamps, a storm that tests them). No image service needed.
 # painted:  a Bible story over AI paintings (needs POLLINATIONS_TOKEN).
-style: parable
+# stage:    stick figures that act the story out (walk, run, kneel, pray, hug, carry
+#           burdens to the cross...), with props, settings and camera moves. Claude directs.
+style: stage
+
+# stage style: every Nth Short is inspired by a Zac Poonen article from cfcindia.com
+# (the teaching is still built on the Bible passages behind it). 0 = never.
+cfcindia_every: 2
 
 script:
   model: claude-opus-5-5
   effort: medium
-  target_seconds: 50        # GUESS
+  target_seconds: 55        # GUESS
 
 images:   # painted style only
   # Every scene is a painting generated from Claude's prompt. Pollinations is a

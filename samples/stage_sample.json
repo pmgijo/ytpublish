@@ -1,0 +1,340 @@
+{
+ "story_key": "prodigal-father-ran",
+ "story_title": "The Father Ran",
+ "bible_reference": "Luke 15:11-24",
+ "hook_line": "He took his father's money and walked away.",
+ "beats": [
+  {
+   "narration": "He took his father's money and walked away.",
+   "setting": "hills",
+   "sky": "night",
+   "camera": "push",
+   "focus": "son",
+   "props": [
+    {
+     "kind": "house",
+     "x": 0.2
+    }
+   ],
+   "actors": [
+    {
+     "id": "father",
+     "label": "FATHER",
+     "x": 0.36,
+     "action": "reach_up",
+     "facing": "right",
+     "look": "elder"
+    },
+    {
+     "id": "son",
+     "label": "SON",
+     "from_x": 0.5,
+     "x": 1.15,
+     "action": "walk",
+     "holding": "coins"
+    }
+   ]
+  },
+  {
+   "narration": "In a far city, he spent it all on wild living.",
+   "setting": "city",
+   "sky": "dark",
+   "camera": "wide",
+   "effects": [],
+   "actors": [
+    {
+     "id": "son",
+     "from_x": -0.1,
+     "x": 0.4,
+     "action": "give",
+     "target": "friend1",
+     "holding": "coins"
+    },
+    {
+     "id": "friend1",
+     "look": "shadow",
+     "x": 0.62,
+     "action": "receive",
+     "facing": "left"
+    },
+    {
+     "id": "friend2",
+     "look": "shadow",
+     "x": 0.8,
+     "action": "jump"
+    }
+   ]
+  },
+  {
+   "narration": "Then the money ran out, and so did his friends.",
+   "setting": "city",
+   "sky": "dark",
+   "camera": "wide",
+   "actors": [
+    {
+     "id": "son",
+     "x": 0.4,
+     "action": "weep"
+    },
+    {
+     "id": "friend1",
+     "x": 1.15,
+     "action": "walk"
+    },
+    {
+     "id": "friend2",
+     "x": 1.2,
+     "action": "run"
+    }
+   ]
+  },
+  {
+   "narration": "Hungry and alone, he ended up feeding pigs.",
+   "setting": "field",
+   "sky": "rain",
+   "camera": "close",
+   "focus": "son",
+   "props": [
+    {
+     "kind": "pig",
+     "x": 0.62
+    },
+    {
+     "kind": "pig",
+     "x": 0.82,
+     "size": 0.8
+    }
+   ],
+   "actors": [
+    {
+     "id": "son",
+     "x": 0.4,
+     "action": "sit_sad",
+     "facing": "right",
+     "burden": 0.7
+    }
+   ]
+  },
+  {
+   "narration": "Then he remembered his father. I will get up, and go home.",
+   "setting": "field",
+   "sky": "dawn",
+   "camera": "push",
+   "focus": "son",
+   "light_on": "son",
+   "props": [
+    {
+     "kind": "pig",
+     "x": 0.62
+    },
+    {
+     "kind": "pig",
+     "x": 0.82,
+     "size": 0.8
+    }
+   ],
+   "actors": [
+    {
+     "id": "son",
+     "x": 0.4,
+     "action": "rise",
+     "facing": "left",
+     "burden": 0.7,
+     "says": "I'M GOING HOME"
+    }
+   ]
+  },
+  {
+   "narration": "Every step, he practised his words. I am not worthy to be called your son.",
+   "setting": "road",
+   "sky": "night",
+   "camera": "track",
+   "actors": [
+    {
+     "id": "son",
+     "x": 0.5,
+     "from_x": 0.5,
+     "action": "walk",
+     "facing": "left",
+     "burden": 0.8
+    }
+   ]
+  },
+  {
+   "narration": "But while he was still far off, his father saw him.",
+   "setting": "hills",
+   "sky": "dawn",
+   "camera": "wide",
+   "props": [
+    {
+     "kind": "house",
+     "x": 0.12
+    }
+   ],
+   "actors": [
+    {
+     "id": "father",
+     "x": 0.3,
+     "action": "point",
+     "facing": "right",
+     "look": "elder"
+    },
+    {
+     "id": "son",
+     "from_x": 1.15,
+     "x": 0.88,
+     "action": "walk",
+     "burden": 0.8
+    }
+   ]
+  },
+  {
+   "narration": "And the father ran.",
+   "setting": "hills",
+   "sky": "dawn",
+   "camera": "push",
+   "focus": "father",
+   "props": [
+    {
+     "kind": "house",
+     "x": 0.12
+    }
+   ],
+   "actors": [
+    {
+     "id": "father",
+     "x": 0.68,
+     "action": "run",
+     "look": "elder"
+    },
+    {
+     "id": "son",
+     "x": 0.88,
+     "action": "kneel",
+     "facing": "left",
+     "burden": 0.8,
+     "says": "FATHER, I'M SORRY"
+    }
+   ]
+  },
+  {
+   "narration": "He threw his arms around his son and kissed him. The weight was gone.",
+   "setting": "hills",
+   "sky": "golden",
+   "camera": "close",
+   "focus": "son",
+   "effects": [
+    "hearts",
+    "sparkles"
+   ],
+   "props": [
+    {
+     "kind": "house",
+     "x": 0.12
+    }
+   ],
+   "actors": [
+    {
+     "id": "son",
+     "x": 0.74,
+     "action": "hug",
+     "target": "father",
+     "burden": 0
+    },
+    {
+     "id": "father",
+     "x": 0.66,
+     "action": "hug",
+     "target": "son",
+     "look": "elder"
+    }
+   ]
+  },
+  {
+   "narration": "Bring the best robe! My son was lost, and now he is found!",
+   "setting": "hills",
+   "sky": "golden",
+   "camera": "wide",
+   "light_on": "son",
+   "effects": [
+    "light_rain"
+   ],
+   "props": [
+    {
+     "kind": "house",
+     "x": 0.12
+    }
+   ],
+   "actors": [
+    {
+     "id": "father",
+     "x": 0.5,
+     "action": "give",
+     "target": "son",
+     "holding": "robe",
+     "says": "MY SON IS HOME!",
+     "look": "elder"
+    },
+    {
+     "id": "son",
+     "x": 0.66,
+     "action": "receive",
+     "facing": "left",
+     "heart": "glow"
+    }
+   ]
+  },
+  {
+   "narration": "However far you have walked, your Father is watching the road. Turn around. He runs to you. Follow for more.",
+   "setting": "hills",
+   "sky": "dawn",
+   "camera": "wide",
+   "effects": [
+    "sparkles"
+   ],
+   "props": [
+    {
+     "kind": "house",
+     "x": 0.2
+    }
+   ],
+   "actors": [
+    {
+     "id": "father",
+     "x": 0.42,
+     "action": "open_arms",
+     "facing": "right",
+     "look": "elder"
+    },
+    {
+     "id": "son",
+     "x": 0.62,
+     "action": "jump",
+     "facing": "left",
+     "heart": "glow"
+    }
+   ]
+  }
+ ],
+ "cover_beat": 8,
+ "moral": "However far you go, the Father runs to you.",
+ "verse_text": "But while he was still far off, his father saw him, and was moved with compassion, and ran, and fell on his neck, and kissed him.",
+ "verse_reference": "Luke 15:20",
+ "title": "He expected punishment. His father RAN to him. #Shorts",
+ "description": "A son wastes everything and comes home ashamed, ready to beg. But his father sees him from far away and runs to him. That is how God welcomes everyone who turns back to Him.\n\nLuke 15:11-24",
+ "tags": [
+  "bible",
+  "prodigal son",
+  "christian shorts",
+  "god's love",
+  "luke 15",
+  "jesus parables",
+  "bible story",
+  "faith",
+  "grace",
+  "forgiveness",
+  "daily grace",
+  "stick figure animation"
+ ],
+ "thumbnail_text": "And the father ran"
+}
