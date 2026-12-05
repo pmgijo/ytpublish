@@ -524,6 +524,11 @@ class StageRenderer:
         self.f_moral = _font(52, SANS)
         self.f_verse = _font(36)
         self._plan()
+        # the reference under the brand: the first passage only if several are listed
+        ref = _spaced(self.s.bible_reference)
+        if ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(ref, font=self.f_ref) > W - 120:
+            ref = _spaced(re.split(r"[;,]", self.s.bible_reference)[0].strip())
+        self._ref_text = ref
 
     # ------------------------------------------------------------ planning
     def _plan(self) -> None:
@@ -1684,7 +1689,7 @@ class StageRenderer:
                 self._captions(d1, t, i)
         brand = _spaced(self.channel)
         d1.text(((W - d1.textlength(brand, font=self.f_brand)) / 2, 150), brand, font=self.f_brand, fill=(130, 130, 124))
-        ref = _spaced(self.s.bible_reference)
+        ref = self._ref_text
         d1.text(((W - d1.textlength(ref, font=self.f_ref)) / 2, 196), ref, font=self.f_ref, fill=(96, 96, 92))
         rgb = frame.convert("RGB")
         # scene cuts dip through black
