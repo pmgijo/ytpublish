@@ -258,8 +258,10 @@ def strict_schema(model) -> dict:
 
     def walk(node):
         if isinstance(node, dict):
-            node.pop("default", None)
-            node.pop("title", None)
+            if node.get("type") is not None or "$ref" in node or "items" in node:
+                node.pop("default", None)
+                if isinstance(node.get("title"), str):
+                    node.pop("title")
             if node.get("type") == "object" and "properties" in node:
                 node["required"] = list(node["properties"])
                 node["additionalProperties"] = False
