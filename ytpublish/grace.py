@@ -229,6 +229,28 @@ def build_parable(script, cfg: dict, outdir: Path):
     return video, thumb
 
 
+def build_stage(script, cfg: dict, outdir: Path, article: dict | None = None):
+    from .stage import StageRenderer
+
+    outdir.mkdir(parents=True, exist_ok=True)
+    if article:
+        script.description += f"\n\nInspired by \"{article['title']}\" by Zac Poonen: {article['url']}"
+    script.description += "\n\nAnimated with stick figures. Narration is an AI voice."
+    (outdir / "script.json").write_text(script.model_dump_json(indent=2))
+    v = cfg["voice"]
+    voice, timings = synthesize(
+        [b.narration for b in script.beats], outdir / "audio", v["engine"], v.get("edge_voice", ""),
+        v.get("rate", "+0%"), v.get("kokoro_voice", "af_heart"), v.get("kokoro_speed", 1.0),
+    )
+    r = StageRenderer(script, timings, cfg["channel"]["name"], cfg["video"]["fps"])
+    audio = mix_audio(voice, timings, r.duration, cfg.get("audio", {}), outdir / "audio")
+    t0 = time.time()
+    video = r.render(audio, outdir / "short.mp4")
+    thumb = r.thumbnail(outdir / "thumbnail.jpg")
+    print(f"[render] {video} ({r.duration:.1f}s video, rendered in {time.time() - t0:.0f}s)")
+    return video, thumb
+
+
 def load_state() -> dict:
     return json.loads(STATE.read_text()) if STATE.exists() else {"published": []}
 
@@ -246,14 +268,17 @@ def main() -> None:
     stamp = time.strftime("%Y%m%d-%H%M%S")
 
     style = cfg.get("style", "parable")
-    if style == "parable":
+    if style == "stage":
+        from . import stage as mod
+        Script, build_fn, sample = mod.StageScript, build_stage, "stage_sample.json"
+    elif style == "parable":
         from . import parable as mod
         Script, build_fn, sample = mod.ParableScript, build_parable, "parable_sample.json"
     else:
         mod = None
         Script, build_fn, sample = GraceScript, build, "grace_sample.json"
 
-    if args.sample and style == "parable":
+    if args.sample and style in ("parable", "stage"):
         script = Script.model_validate_json((ROOT / "samples" / sample).read_text())
         build_fn(script, cfg, Path(args.out) / f"grace-sample-{stamp}")
         return
@@ -275,21 +300,39 @@ def main() -> None:
     keys = {p["key"] for p in state["published"]}
     themes = mod.THEMES if mod else THEMES
     theme = args.theme or themes[len(state["published"]) % len(themes)]
-    print(f"[grace] theme: {theme}")
+    article = None
+    if style == "stage":
+        # Every other Short draws on a Zac Poonen article from cfcindia.com (Gijo, 2026-12-05);
+        # the rest come straight from a Bible theme.
+        every = int(cfg.get("cfcindia_every", 2) or 0)
+        if not args.theme and every and len(state["published"]) % every == 0:
+            used_urls = {p.get("source", "") for p in state["published"]}
+            try:
+                article = mod.cfc_article(used_urls, seed=len(state["published"]))
+            except Exception as exc:
+                print(f"[cfc] failed: {exc}")
+    print(f"[grace] theme: {'cfcindia.com: ' + article['title'] if article else theme}")
     queued = sorted((ROOT / "queue" / "grace").glob("*.json"))
     for attempt in range(3):
         if queued:  # approved scripts waiting to be posted go first
             script = Script.model_validate_json(queued[0].read_text())
             print(f"[grace] posting queued script {queued[0].name}")
+            article = None
             break
-        script = (mod.write_script if mod else write_script)(cfg, told, theme)
+        if style == "stage":
+            script = mod.write_script(cfg, told, theme, article)
+        else:
+            script = (mod.write_script if mod else write_script)(cfg, told, theme)
         if script.story_key not in keys:
             break
         told.append(f"{script.story_title} ({script.bible_reference})")
         print(f"[grace] {script.story_key} was already told, asking again")
     print(f"[grace] story: {script.story_title} ({script.bible_reference})")
     outdir = Path(args.out) / f"grace-{stamp}-{re.sub(r'[^a-z0-9-]', '', script.story_key.lower())[:40]}"
-    video, thumb = build_fn(script, cfg, outdir)
+    if style == "stage":
+        video, thumb = build_fn(script, cfg, outdir, article)
+    else:
+        video, thumb = build_fn(script, cfg, outdir)
     if args.dry_run:
         return
     from .upload import choose_privacy, upload
@@ -300,7 +343,8 @@ def main() -> None:
                  privacy, y["category_id"], y["default_language"], y["contains_synthetic_media"])
     state["published"].append({"key": script.story_key, "title": script.story_title,
                                "reference": script.bible_reference, "video_id": vid, "at": stamp,
-                               "privacy": privacy,
+                               "privacy": privacy, "style": style,
+                               "source": article["url"] if article else "bible",
                                "pair": (f"{script.left_label} vs {script.right_label}, {script.object}"
                                         if hasattr(script, "left_label") else "")})
     STATE.parent.mkdir(exist_ok=True)

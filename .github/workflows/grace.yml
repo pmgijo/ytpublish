@@ -20,6 +20,10 @@ on:
         description: "Optional story theme, e.g. 'a parable Jesus told'"
         type: string
         default: ""
+      sample:
+        description: "Render the hand-written sample script instead (dry run only)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -110,7 +114,11 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.GRACE_YT_CLIENT_SECRET || secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.GRACE_YT_REFRESH_TOKEN }}
           THEME: ${{ inputs.theme }}
+          SAMPLE: ${{ inputs.sample }}
         run: |
+          if [ "$DRY_RUN" = "true" ] && [ "$SAMPLE" = "true" ]; then
+            python -m ytpublish.grace --sample; exit 0
+          fi
           if [ "$DRY_RUN" != "true" ] && [ -z "$YT_REFRESH_TOKEN" ]; then
             echo "GRACE_YT_REFRESH_TOKEN is not set yet: skipping this run."
             exit 0
