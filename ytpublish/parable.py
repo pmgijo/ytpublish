@@ -442,9 +442,11 @@ class ParableRenderer:
         d.ellipse(((x - 60) * SS, (y - 46) * SS, (x + 60) * SS, (y - 4) * SS), fill=(70, 70, 72, 255),
                   outline=WHITE + (255,), width=3 * SS)
         d.line(((x + 50) * SS, (y - 36) * SS, (x + 90) * SS, (y - 52) * SS), fill=WHITE + (255,), width=5 * SS)
-        oil = s.growth  # oil level shown as a gauge under the ground line
+        oil = max(0.0, min(1.0, s.growth))  # oil level shown as a gauge under the ground line
         d.rectangle(((x - 50) * SS, (y + 40) * SS, (x + 50) * SS, (y + 340) * SS), outline=WHITE + (180,), width=3 * SS)
-        d.rectangle(((x - 44) * SS, (y + 340 - 294 * oil) * SS, (x + 44) * SS, (y + 334) * SS), fill=GOLD + (200,))
+        top = y + 334 - 288 * oil  # an empty lamp has no gold bar (Pillow refuses an upside-down box)
+        if oil > 0.005:
+            d.rectangle(((x - 44) * SS, top * SS, (x + 44) * SS, (y + 334) * SS), fill=GOLD + (200,))
         flame = s.health * min(1.0, oil * 3 + 0.2)
         if flame > 0.03:
             fx, fy = x + 92, y - 60

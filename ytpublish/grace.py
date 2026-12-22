@@ -274,7 +274,12 @@ def main() -> None:
     told = [f"{p['title']} ({p.get('reference', '')}) {p.get('pair', '')}".strip() for p in state["published"]]
     keys = {p["key"] for p in state["published"]}
     themes = mod.THEMES if mod else THEMES
-    theme = args.theme or themes[len(state["published"]) % len(themes)]
+    # Move on to the next theme for every day nothing was posted, so a theme
+    # that keeps failing can't block the channel for good (it did, 5-22 Dec).
+    last_at = state["published"][-1]["at"][:8] if state["published"] else time.strftime("%Y%m%d")
+    stuck_days = max(0, (time.mktime(time.strptime(time.strftime("%Y%m%d"), "%Y%m%d"))
+                         - time.mktime(time.strptime(last_at, "%Y%m%d"))) // 86400)
+    theme = args.theme or themes[(len(state["published"]) + int(stuck_days)) % len(themes)]
     print(f"[grace] theme: {theme}")
     queued = sorted((ROOT / "queue" / "grace").glob("*.json"))
     for attempt in range(3):
