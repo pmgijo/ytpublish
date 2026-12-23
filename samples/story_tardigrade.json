@@ -1,0 +1,203 @@
+{
+ "question": "Could a living animal survive on Mars?",
+ "hook_text": "The animal Mars can't kill?",
+ "lines": [
+  {
+   "say": "This animal might outlast you on Mars, by a thousand years.",
+   "shots": [
+    {
+     "show": "tardigrade walking under a microscope",
+     "searches": [
+      "tardigrade",
+      "Hypsibius",
+      "water bear"
+     ]
+    },
+    {
+     "show": "Mars turning in space or seen from orbit",
+     "searches": [
+      "Mars globe",
+      "Mars rotation",
+      "Mars orbit"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "It's a water bear, about as big as this full stop.",
+   "shots": [
+    {
+     "show": "tardigrade close up",
+     "searches": [
+      "tardigrade microscope",
+      "tardigrada",
+      "Milnesium"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "Dry one out, and it curls into a ball and almost shuts down.",
+   "shots": [
+    {
+     "show": "tardigrade tun, or cracked dry ground",
+     "searches": [
+      "tardigrade tun",
+      "cryptobiosis",
+      "dry cracked soil"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "So scientists built fake Mars, and sealed nearly six thousand inside.",
+   "shots": [
+    {
+     "show": "space simulation chamber or lab",
+     "searches": [
+      "vacuum chamber",
+      "Mars simulation chamber",
+      "laboratory"
+     ]
+    },
+    {
+     "show": "Mars surface by rover",
+     "searches": [
+      "Curiosity rover panorama",
+      "Mars surface",
+      "Mars dunes"
+     ]
+    }
+   ],
+   "punch": "6,000",
+   "reveal": false
+  },
+  {
+   "say": "Four weeks of Martian air? It barely bothered them.",
+   "shots": [
+    {
+     "show": "Martian dust devil or thin air",
+     "searches": [
+      "dust devil Mars",
+      "Mars clouds",
+      "Mars atmosphere"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "Then came the radiation.",
+   "shots": [
+    {
+     "show": "solar flare",
+     "searches": [
+      "solar flare",
+      "coronal mass ejection",
+      "Sun SDO"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "At the highest dose, only a few were left alive.",
+   "shots": [
+    {
+     "show": "solar eruption close",
+     "searches": [
+      "sun eruption",
+      "solar prominence",
+      "aurora"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "But hide them from the Sun's UV, and the maths says they could last over a thousand years.",
+   "shots": [
+    {
+     "show": "Mars cave, shadows or rocks",
+     "searches": [
+      "Mars pit",
+      "Mars cliffs",
+      "Mars canyon flyover"
+     ]
+    },
+    {
+     "show": "Mars sunset",
+     "searches": [
+      "Mars sunset",
+      "Mars night sky",
+      "Mars horizon"
+     ]
+    }
+   ],
+   "punch": "1,000 YEARS",
+   "reveal": true
+  },
+  {
+   "say": "Just don't wake them up.",
+   "shots": [
+    {
+     "show": "water drop",
+     "searches": [
+      "water droplet slow motion",
+      "rain drops",
+      "water on Mars"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "Because Martian dirt seems to hurt them, and on Mars, they'd be waking up in it.",
+   "shots": [
+    {
+     "show": "Mars soil close up",
+     "searches": [
+      "Mars soil",
+      "rover wheel Mars",
+      "Perseverance drill"
+     ]
+    },
+    {
+     "show": "tardigrade moving",
+     "searches": [
+      "tardigrade moving",
+      "tardigrade feeding",
+      "rotifer"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  }
+ ],
+ "title": "The animal that could outlast you on Mars #Shorts",
+ "description": "Dried-out water bears (tardigrades) could stay dormant on Mars for more than 1,000 years if they were shielded from UV light, according to a model built from lab tests by Penn State researchers, published in the journal Astrobiology.\n\nSources:\nSpace.com: https://www.space.com/astronomy/mars/tiny-tardigrades-could-survive-on-mars-for-1-000-years-scientists-say\nEarthSky: https://earthsky.org/space/water-bears-on-mars-1000-years-astrobiology/",
+ "tags": [
+  "tardigrade",
+  "water bear",
+  "mars",
+  "space",
+  "astrobiology",
+  "science"
+ ],
+ "sources": [
+  "Space.com",
+  "EarthSky",
+  "Astrobiology"
+ ]
+}

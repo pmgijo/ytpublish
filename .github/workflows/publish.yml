@@ -21,6 +21,10 @@ on:
         description: "Dry run only: make a story-mode sample from these article links"
         type: string
         default: ""
+      story_script:
+        description: "Dry run only: story JSON in the repository, optionally with chosen footage"
+        type: string
+        default: ""
       story_category:
         description: "Story-mode sample category"
         type: string
@@ -109,12 +113,16 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           STORY_URLS: ${{ inputs.story_urls }}
+          STORY_SCRIPT: ${{ inputs.story_script }}
           STORY_CATEGORY: ${{ inputs.story_category }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ] && [ -n "$STORY_URLS" ]; then
             python scripts/channel_stats.py || true
             pip install -q trafilatura
             python scripts/story_sample.py --category "$STORY_CATEGORY" $STORY_URLS
+          elif [ "${{ inputs.dry_run }}" = "true" ] && [ -n "$STORY_SCRIPT" ]; then
+            # Hand-written story, hand-picked footage: uses no Anthropic credit
+            python scripts/story_manual.py "$STORY_SCRIPT" --category "$STORY_CATEGORY"
           elif [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m ytpublish --dry-run
           else
@@ -136,6 +144,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete preview --yes --cleanup-tag 2>/dev/null || true
+          if [ -f out/sheets/candidates.json ]; then
+            gh release delete candidates --yes 2>/dev/null || true
+            gh release create candidates --draft --target "$GITHUB_SHA" --title "Footage candidates" --notes "Pictures to choose from." out/sheets/*
+            exit 0
+          fi
           f=$(ls -t out/*/short.mp4 | head -1); d=$(dirname "$f")
           cp "$f" preview.mp4; cp "$d/thumbnail.jpg" preview.jpg; cp "$d/script.json" preview.json
           gh release create preview --draft --target "$GITHUB_SHA" --title "Dry-run preview" \

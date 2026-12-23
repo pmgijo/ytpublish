@@ -149,8 +149,7 @@ def choose_clip(shot: Shot, say: str, cands: list, model: str, loose: bool = Fal
     return (p.best - 1, p.reason) if p and 0 <= p.best <= len(cands) else (-1, "no answer")
 
 
-def find_shots(script: StoryScript, category: str, model: str) -> list[list]:
-    """For each line, one chosen footage candidate per shot (None if nothing fits)."""
+def gather_all(script: StoryScript, category: str) -> tuple[list, list[list]]:
     jobs = [(li, si, sh) for li, l in enumerate(script.lines) for si, sh in enumerate(l.shots)]
 
     def gather(job):
@@ -162,7 +161,12 @@ def find_shots(script: StoryScript, category: str, model: str) -> list[list]:
             return []
 
     with ThreadPoolExecutor(4) as pool:
-        found = list(pool.map(gather, jobs))
+        return jobs, list(pool.map(gather, jobs))
+
+
+def find_shots(script: StoryScript, category: str, model: str) -> list[list]:
+    """For each line, one chosen footage candidate per shot (None if nothing fits)."""
+    jobs, found = gather_all(script, category)
     used: set[tuple] = set()
     per_source: dict[str, int] = {}
     out: list[list] = [[None] * len(l.shots) for l in script.lines]
@@ -460,13 +464,14 @@ def render(script: StoryScript, timings: list[LineTiming], shots: list[list], au
 
 
 # ---------- all together ----------
-def make(source: str, category: str, cfg: dict, outdir: Path, script: StoryScript | None = None) -> Path:
+def make(source: str, category: str, cfg: dict, outdir: Path, script: StoryScript | None = None,
+         shots: list[list] | None = None) -> Path:
     outdir.mkdir(parents=True, exist_ok=True)
     sc = cfg["script"]
     script = script or write_story(source, sc["model"], sc["effort"])
     print("[story] final: " + " / ".join(l.say for l in script.lines))
     (outdir / "script.json").write_text(script.model_dump_json(indent=2))
-    shots = find_shots(script, category, sc.get("picker_model", "claude-haiku-5-5"))
+    shots = shots or find_shots(script, category, sc.get("picker_model", "claude-haiku-5-5"))
     v = cfg["voice"]
     voice, timings = speak(script.lines, outdir / "audio", v.get("kokoro_voice", "af_heart"), v.get("kokoro_speed", 1.12))
     total = timings[-1].end + 0.35

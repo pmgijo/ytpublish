@@ -34,6 +34,7 @@ class Photo:
     credit: str      # e.g. "Photo: Jane Doe, CC BY-SA 4.0, Wikimedia Commons"
     source_url: str
     video: Path | None = None   # optional clip; `image` is then its first frame
+    file_url: str = ""          # where the image itself was downloaded from
 
 
 CACHE = Path(os.environ.get("YTPUBLISH_CACHE", "/tmp/ytpublish-media"))
@@ -73,7 +74,8 @@ def commons_search(query: str, limit: int = 8, get=_get) -> list[Photo]:
             img = Image.open(io.BytesIO(get(info["thumburl"]))).convert("RGB")
         except Exception:
             continue
-        out.append(Photo(img, f"Photo: {artist[:40]}, {lic}, Wikimedia Commons", info.get("descriptionurl", "")))
+        out.append(Photo(img, f"Photo: {artist[:40]}, {lic}, Wikimedia Commons", info.get("descriptionurl", ""),
+                         file_url=info["thumburl"]))
         if len(out) >= 2:
             break
     return out
@@ -155,7 +157,8 @@ def nasa_search(query: str) -> list[Photo]:
         if img.width < 1000 or img.height < 700:
             continue
         center = meta.get("center") or "NASA"
-        out.append(Photo(img, f"Image: NASA ({center}), public domain", f"https://images.nasa.gov/details/{nasa_id}"))
+        out.append(Photo(img, f"Image: NASA ({center}), public domain", f"https://images.nasa.gov/details/{nasa_id}",
+                         file_url=pick.replace("http://", "https://")))
         if len(out) >= 2:
             break
     return out

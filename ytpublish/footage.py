@@ -57,6 +57,7 @@ class Clip:
     frame: Image.Image
     is_video: bool
     at: float = 0.0      # moment in the video
+    still: str = ""      # image file, for stills
 
     @property
     def key(self) -> tuple:
@@ -163,7 +164,7 @@ def commons_photos(query: str) -> list:
 
 
 def _stills(finder, query: str) -> list[Clip]:
-    return [Clip("", p.source_url, query, p.credit, p.image, False) for p in finder(query)]
+    return [Clip("", p.source_url, query, p.credit, p.image, False, 0.0, p.file_url) for p in finder(query)]
 
 
 _cache: dict[tuple, list[Clip]] = {}
