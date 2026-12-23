@@ -119,7 +119,7 @@ class Pick(BaseModel):
     reason: str = Field(description="A few words")
 
 
-def choose_clip(shot: Shot, say: str, cands: list, model: str) -> tuple[int, str]:
+def choose_clip(shot: Shot, say: str, cands: list, model: str, loose: bool = False) -> tuple[int, str]:
     """Look at the candidate frames and pick one. -1 means nothing suitable."""
     import anthropic
 
@@ -137,7 +137,9 @@ def choose_clip(shot: Shot, say: str, cands: list, model: str) -> tuple[int, str
     content.append({"type": "text", "text": (
         f"Narration: {say!r}\nWanted picture: {shot.show!r}\n\n"
         "Pick the picture that best illustrates the narration when cropped to a tall phone screen. "
-        "It must honestly show what is wanted or something closely related; never something unrelated. "
+        + ("The exact picture isn't available, so choose one that suits this moment of the story in subject and mood "
+           "and would not mislead. " if loose else
+           "It must honestly show what is wanted or something closely related; never something unrelated. ") +
         "Reject pictures with recognisable faces, slides, charts, diagrams, on-screen text or logos, title cards, "
         "and dull or blurry frames. Prefer video over stills when both fit, then the most striking. "
         "Answer 0 if none is acceptable.")})
@@ -180,6 +182,23 @@ def find_shots(script: StoryScript, category: str, model: str) -> list[list]:
             print(f"[footage] {sh.show!r} -> {'VIDEO' if c.is_video else 'photo'} {c.page} @{c.at:.0f}s ({why})")
         else:
             print(f"[footage] {sh.show!r} -> none of {len(cands)} ({why})")
+    # Gaps: other moments of the videos already chosen, then anything else found for this story
+    chosen = {c.url for row in out for c in row if c and c.url}
+    for li, si, sh in jobs:
+        if out[li][si] is not None:
+            continue
+        rest = {c.key: c for cs in found for c in cs if c.key not in used and per_source.get(c.url, 0) < 3}
+        pool_ = sorted(rest.values(), key=lambda c: (c.url not in chosen, not c.is_video))[:18]
+        try:
+            k, why = choose_clip(sh, script.lines[li].say, pool_, model, loose=True)
+        except Exception as exc:
+            k, why = -1, f"picker failed: {exc}"
+        if k >= 0:
+            c = pool_[k]
+            out[li][si] = c
+            used.add(c.key)
+            per_source[c.url] = per_source.get(c.url, 0) + 1
+            print(f"[footage] gap {sh.show!r} -> {c.page} @{c.at:.0f}s ({why})")
     return out
 
 

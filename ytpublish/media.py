@@ -49,13 +49,13 @@ def _clean(html: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html or "")).strip()
 
 
-def commons_search(query: str, limit: int = 8) -> list[Photo]:
+def commons_search(query: str, limit: int = 8, get=_get) -> list[Photo]:
     params = {
         "action": "query", "format": "json", "generator": "search",
         "gsrsearch": f"{query} filetype:bitmap", "gsrnamespace": "6", "gsrlimit": str(limit),
         "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": "1600",
     }
-    data = json.loads(_get(COMMONS + "?" + urllib.parse.urlencode(params)))
+    data = json.loads(get(COMMONS + "?" + urllib.parse.urlencode(params)))
     pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
     out = []
     for p in pages:
@@ -70,7 +70,7 @@ def commons_search(query: str, limit: int = 8) -> list[Photo]:
             continue
         artist = _clean(meta.get("Artist", {}).get("value", "")) or "Unknown"
         try:
-            img = Image.open(io.BytesIO(_get(info["thumburl"]))).convert("RGB")
+            img = Image.open(io.BytesIO(get(info["thumburl"]))).convert("RGB")
         except Exception:
             continue
         out.append(Photo(img, f"Photo: {artist[:40]}, {lic}, Wikimedia Commons", info.get("descriptionurl", "")))

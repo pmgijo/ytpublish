@@ -10,17 +10,42 @@ import io
 import json
 import re
 import subprocess
+import threading
+import time
+import urllib.error
 import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image
 
+from . import media
 from .media import COMMONS, OK_LICENSES, PEOPLE_HINTS, _clean, _get, _pexels, commons_search, nasa_search
 
 MOMENTS = 3          # frames looked at per video
 MAX_SECONDS = 900    # skip press conferences and full broadcasts
 TALKY = re.compile(r"interview|press|briefing|conference|panel|podcast|lecture|this week|live shot|webinar|town hall|b-roll of people", re.I)
+
+
+_wiki_lock, _wiki_last = threading.Lock(), [0.0]
+
+
+def _polite_get(url: str, timeout: int = 20, _raw=media._get) -> bytes:
+    """Wikimedia allows only gentle use: one request at a time, spaced out, waiting when told to."""
+    if "wikimedia.org" not in url:
+        return _raw(url, timeout)
+    with _wiki_lock:
+        for attempt in range(4):
+            time.sleep(max(0.0, _wiki_last[0] + 1.0 - time.time()))
+            _wiki_last[0] = time.time()
+            try:
+                return _raw(url, timeout)
+            except urllib.error.HTTPError as exc:
+                if exc.code != 429 or attempt == 3:
+                    raise
+                wait = exc.headers.get("Retry-After", "")
+                time.sleep(min(30, int(wait) if wait.isdigit() else 5 * (attempt + 1)))
+    raise RuntimeError("unreachable")
 
 
 @dataclass
@@ -40,7 +65,7 @@ class Clip:
 
 def _probe(url: str) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", url],
-                       capture_output=True, text=True, timeout=40)
+                       capture_output=True, text=True, errors="replace", timeout=40)
     try:
         return float(r.stdout.strip())
     except ValueError:
@@ -97,7 +122,7 @@ def commons_videos(query: str, limit: int = 3) -> list[Clip]:
     params = {"action": "query", "format": "json", "generator": "search", "gsrsearch": f"{query} filetype:video",
               "gsrnamespace": "6", "gsrlimit": "10", "prop": "videoinfo",
               "viprop": "url|extmetadata|size|derivatives"}
-    data = json.loads(_get(COMMONS + "?" + urllib.parse.urlencode(params)))
+    data = json.loads(_polite_get(COMMONS + "?" + urllib.parse.urlencode(params)))
     out, taken = [], 0
     for p in sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99)):
         info = (p.get("videoinfo") or [{}])[0]
@@ -133,8 +158,22 @@ def pexels_videos(query: str, limit: int = 4) -> list[Clip]:
     return out
 
 
+def commons_photos(query: str) -> list:
+    return commons_search(query, get=_polite_get)
+
+
 def _stills(finder, query: str) -> list[Clip]:
     return [Clip("", p.source_url, query, p.credit, p.image, False) for p in finder(query)]
+
+
+_cache: dict[tuple, list[Clip]] = {}
+
+
+def _search(finder, query: str, stills: bool = False) -> list[Clip]:
+    key = (finder.__name__, query.lower())
+    if key not in _cache:
+        _cache[key] = _stills(finder, query) if stills else finder(query)
+    return _cache[key]
 
 
 def candidates(searches: list[str], category: str, enough: int = 10) -> list[Clip]:
@@ -142,19 +181,19 @@ def candidates(searches: list[str], category: str, enough: int = 10) -> list[Cli
     space = category in ("space", "science")
     out: list[Clip] = []
     finders = [pexels_videos, commons_videos] + ([nasa_videos] if space else [])
-    photos = ([nasa_search] if space else []) + [commons_search]
+    photos = ([nasa_search] if space else []) + [commons_photos]
     for q in searches:
         for f in finders:
             if len(out) >= enough:
                 break
             try:
-                out += f(q)
+                out += _search(f, q)
             except Exception as exc:
                 print(f"[footage] {f.__name__}({q!r}): {exc}")
     for q in searches[:2]:
         for f in photos:
             try:
-                out += _stills(f, q)
+                out += _search(f, q, stills=True)
             except Exception as exc:
                 print(f"[footage] {f.__name__}({q!r}): {exc}")
     seen, uniq = set(), []
@@ -168,7 +207,7 @@ def candidates(searches: list[str], category: str, enough: int = 10) -> list[Cli
 def _steady_start(path: Path, want: float, near: float) -> float:
     """Start of a stretch without an edit in it, as close to `near` as possible."""
     r = subprocess.run(["ffmpeg", "-i", str(path), "-vf", "scale=320:-2,select='gt(scene,0.3)',showinfo", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, errors="replace")
     cuts = [float(x) for x in re.findall(r"pts_time:([\d.]+)", r.stderr)]
     m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr)
     dur = int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else want
