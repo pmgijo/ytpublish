@@ -17,12 +17,21 @@ on:
         description: "Render only, don't upload"
         type: boolean
         default: false
+      story_urls:
+        description: "Dry run only: make a story-mode sample from these article links"
+        type: string
+        default: ""
+      story_category:
+        description: "Story-mode sample category"
+        type: string
+        default: "space"
 
 permissions:
   contents: write   # to commit state/published.json (avoids repeating stories)
 
 concurrency:
-  group: publish
+  # Samples run beside the live schedule and never hold it up
+  group: ${{ inputs.dry_run && 'publish-dry' || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -99,8 +108,14 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          STORY_URLS: ${{ inputs.story_urls }}
+          STORY_CATEGORY: ${{ inputs.story_category }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "${{ inputs.dry_run }}" = "true" ] && [ -n "$STORY_URLS" ]; then
+            python scripts/channel_stats.py || true
+            pip install -q trafilatura
+            python scripts/story_sample.py --category "$STORY_CATEGORY" $STORY_URLS
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m ytpublish --dry-run
           else
             python -m ytpublish
