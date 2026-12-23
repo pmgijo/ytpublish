@@ -346,7 +346,7 @@ class Overlay:
         rows_c = [[(w, self.accent if i == len(rows) - 1 else (255, 255, 255)) for w in r] for i, r in enumerate(rows)]
         self.hook, self.hook_top = _text_layer(rows_c, f, 420, 12)
         # Big numbers
-        for line, tm in zip(script.lines, timings):
+        for i, (line, tm) in enumerate(zip(script.lines, timings)):
             p = line.punch.strip().upper()
             if not p or tm.start < HOOK_SECONDS:
                 continue
@@ -356,7 +356,10 @@ class Overlay:
             while size > 110 and ImageDraw.Draw(Image.new("L", (1, 1))).textlength(p, font=_font("black", size)) > W - 140:
                 size -= 10
             layer, top = _text_layer([[(p, self.accent)]], _font("black", size), 560, 14)
-            self.items.append((at, max(tm.end, at + PUNCH_SECONDS), layer, top))
+            # Leaves with its own sentence; a number said last arrives a little early so it can be read
+            end = timings[i + 1].start if i + 1 < len(timings) else tm.end
+            at = max(tm.start, min(at, end - 1.2))
+            self.items.append((at, min(end, at + PUNCH_SECONDS), layer, top))
         # Captions, one layer per spoken word
         self.caps = []
         for tm in timings:
