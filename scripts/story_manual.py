@@ -3,7 +3,7 @@
 First run (no "picks" in the JSON): saves contact sheets of the footage found
 for each shot to out/sheets/. Second run: renders with the chosen footage.
 
-"picks" is a list, one entry per shot in order: {"url", "page", "title", "credit", "at"}.
+"picks" is a list, one entry per shot in order: {"url", "page", "title", "credit", "at", "focus"}.
 """
 import argparse
 import json
@@ -56,7 +56,8 @@ else:
             still = None
             if not p["url"] or p.get("still"):
                 still = Image.open(io.BytesIO(footage._polite_get(p["still"]))).convert("RGB")
-            row.append(footage.Clip(p["url"], p["page"], p["title"], p["credit"], still, still is None, p["at"]))
+            row.append(footage.Clip(p["url"], p["page"], p["title"], p["credit"], still, still is None, p["at"],
+                                     focus=p.get("focus", 0.5)))
         shots.append(row)
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
     story.make("", a.category, cfg, ROOT / "out" / time.strftime("story-%Y%m%d-%H%M%S"), script, shots)

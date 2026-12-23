@@ -56,7 +56,7 @@
    "reveal": false
   },
   {
-   "say": "So scientists built fake Mars, and sealed nearly six thousand inside.",
+   "say": "So Penn State built fake Mars in a lab, and sealed nearly 6,000 of them inside.",
    "shots": [
     {
      "show": "space simulation chamber or lab",
@@ -124,7 +124,7 @@
    "reveal": false
   },
   {
-   "say": "But hide them from the Sun's UV, and the maths says they could last over a thousand years.",
+   "say": "But hide them from the Sun's UV, and the maths says they could last over 1,000 years.",
    "shots": [
     {
      "show": "Mars cave, shadows or rocks",
@@ -199,5 +199,133 @@
   "Space.com",
   "EarthSky",
   "Astrobiology"
+ ],
+ "picks": [
+  {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/53/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0._%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE%D0%B5_%D0%BF%D0%BE%D0%BB%D0%B5.webm/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0._%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE%D0%B5_%D0%BF%D0%BE%D0%BB%D0%B5.webm.1080p.vp9.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0._%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE%D0%B5_%D0%BF%D0%BE%D0%BB%D0%B5.webm",
+   "title": "Тихоходка. Темное поле.webm",
+   "credit": "Video: Andrei Savitsky, CC BY-SA 4.0, Wikimedia Commons",
+   "at": 78.52,
+   "still": "",
+   "focus": 0.55
+  },
+  {
+   "url": "https://images-assets.nasa.gov/video/JPL-20230208-MSLf-0001-Curiosity_Finds_New_Clues_to_Mars_Watery_Past/JPL-20230208-MSLf-0001-Curiosity_Finds_New_Clues_to_Mars_Watery_Past~large.mp4",
+   "page": "https://images.nasa.gov/details/JPL-20230208-MSLf-0001-Curiosity_Finds_New_Clues_to_Mars_Watery_Past",
+   "title": "NASA’s Curiosity Rover Finds New Clues to Mars’ Watery Past",
+   "credit": "Video: NASA (JPL), public domain",
+   "at": 95.2,
+   "still": "",
+   "focus": 0.4
+  },
+  {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/25/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_2.webm/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_2.webm.1080p.vp9.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_2.webm",
+   "title": "Тихоходка 2.webm",
+   "credit": "Video: Alexander Klepnev, CC BY 4.0, Wikimedia Commons",
+   "at": 41.13720000000001,
+   "still": "",
+   "focus": 0.47
+  },
+  {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/25/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_2.webm/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_2.webm.1080p.vp9.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_2.webm",
+   "title": "Тихоходка 2.webm",
+   "credit": "Video: Alexander Klepnev, CC BY 4.0, Wikimedia Commons",
+   "at": 102.843,
+   "still": "",
+   "focus": 0.62
+  },
+  {
+   "url": "https://images-assets.nasa.gov/video/jsc2021m000801_JSC-Vacuum_Chambers%20A%20%26%20B/jsc2021m000801_JSC-Vacuum_Chambers%20A%20%26%20B~large.mp4",
+   "page": "https://images.nasa.gov/details/jsc2021m000801_JSC-Vacuum_Chambers%20A%20%26%20B",
+   "title": "JSC Vacuum Chambers & RF Testing (Chambers A & B)",
+   "credit": "Video: NASA (JSC), public domain",
+   "at": 14.007400000000002,
+   "still": "",
+   "focus": 0.72
+  },
+  {
+   "url": "https://images-assets.nasa.gov/video/KSC-20220405-MH-CMS01_0001-CMS01-GRMO_Vacuum_Chamber_Work-3299042_1/KSC-20220405-MH-CMS01_0001-CMS01-GRMO_Vacuum_Chamber_Work-3299042_1~large.mp4",
+   "page": "https://images.nasa.gov/details/KSC-20220405-MH-CMS01_0001-CMS01-GRMO_Vacuum_Chamber_Work-3299042_1",
+   "title": "GRMO Vacuum Chamber Work",
+   "credit": "Video: NASA (KSC), public domain",
+   "at": 135.97333360000002,
+   "still": "",
+   "focus": 0.4
+  },
+  {
+   "url": "https://images-assets.nasa.gov/video/JPL-20200303-MSLf-0001-Curiosity%20Rover%20Snaps%20Billion%20Pixel%20Panorama/JPL-20200303-MSLf-0001-Curiosity%20Rover%20Snaps%20Billion%20Pixel%20Panorama~large.mp4",
+   "page": "https://images.nasa.gov/details/JPL-20200303-MSLf-0001-Curiosity%20Rover%20Snaps%20Billion%20Pixel%20Panorama",
+   "title": "NASA’s Curiosity Mars Rover’s 1.8 Billion-Pixel Panorama",
+   "credit": "Video: NASA (JPL), public domain",
+   "at": 94.6333335,
+   "still": "",
+   "focus": 0.5
+  },
+  {
+   "url": "https://images-assets.nasa.gov/video/GSFC_20150501_SDO_m11864_Phoenix/GSFC_20150501_SDO_m11864_Phoenix~large.mp4",
+   "page": "https://images.nasa.gov/details/GSFC_20150501_SDO_m11864_Phoenix",
+   "title": "Phoenix Prominence Eruption",
+   "credit": "Video: NASA (GSFC), public domain",
+   "at": 62.7415,
+   "still": "",
+   "focus": 0.5
+  },
+  {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/df/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0.webm/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0.webm.1080p.vp9.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0.webm",
+   "title": "Тихоходка.webm",
+   "credit": "Video: Alexander Klepnev, CC BY 4.0, Wikimedia Commons",
+   "at": 172.8152,
+   "still": "",
+   "focus": 0.3
+  },
+  {
+   "url": "https://images-assets.nasa.gov/video/JPL-20250415-MARSf-0001-What_You_See_at_Night_on_Mars_2160cc/JPL-20250415-MARSf-0001-What_You_See_at_Night_on_Mars_2160cc~large.mp4",
+   "page": "https://images.nasa.gov/details/JPL-20250415-MARSf-0001-What_You_See_at_Night_on_Mars_2160cc",
+   "title": "Mars After Dark: What NASA Rovers Really See",
+   "credit": "Video: NASA (JPL), public domain",
+   "at": 13.1072,
+   "still": "",
+   "focus": 0.4
+  },
+  {
+   "url": "https://images-assets.nasa.gov/video/JPL-20210816-MSLf-0001-2160/JPL-20210816-MSLf-0001-2160~large.mp4",
+   "page": "https://images.nasa.gov/details/JPL-20210816-MSLf-0001-2160",
+   "title": "NASA’s Curiosity Mars Rover Finds A Changing Landscape",
+   "credit": "Video: NASA (JPL), public domain",
+   "at": 86.2833335,
+   "still": "",
+   "focus": 0.5
+  },
+  {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/34/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_%D0%B8%D0%B7_%D0%BC%D1%85%D0%B0.webm/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_%D0%B8%D0%B7_%D0%BC%D1%85%D0%B0.webm.1080p.vp9.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0_%D0%B8%D0%B7_%D0%BC%D1%85%D0%B0.webm",
+   "title": "Тихоходка из мха.webm",
+   "credit": "Video: Andrei Savitsky, CC BY-SA 4.0, Wikimedia Commons",
+   "at": 11.992,
+   "still": "",
+   "focus": 0.55
+  },
+  {
+   "url": "https://images-assets.nasa.gov/video/JPL-20210305-M2020f-0001Perseverance%20Lands%20on%20Mars%20UHD%20Master/JPL-20210305-M2020f-0001Perseverance%20Lands%20on%20Mars%20UHD%20Master~large.mp4",
+   "page": "https://images.nasa.gov/details/JPL-20210305-M2020f-0001Perseverance%20Lands%20on%20Mars%20UHD%20Master",
+   "title": "Perseverance Rover Lands on Mars, as the World Watches",
+   "credit": "Video: NASA (JPL), public domain",
+   "at": 65.6855,
+   "still": "",
+   "focus": 0.5
+  },
+  {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/53/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0._%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE%D0%B5_%D0%BF%D0%BE%D0%BB%D0%B5.webm/%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0._%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE%D0%B5_%D0%BF%D0%BE%D0%BB%D0%B5.webm.1080p.vp9.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B8%D1%85%D0%BE%D1%85%D0%BE%D0%B4%D0%BA%D0%B0._%D0%A2%D0%B5%D0%BC%D0%BD%D0%BE%D0%B5_%D0%BF%D0%BE%D0%BB%D0%B5.webm",
+   "title": "Тихоходка. Темное поле.webm",
+   "credit": "Video: Andrei Savitsky, CC BY-SA 4.0, Wikimedia Commons",
+   "at": 125.632,
+   "still": "",
+   "focus": 0.6
+  }
  ]
 }

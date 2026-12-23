@@ -28,7 +28,7 @@ MAX_SECONDS = 900    # skip press conferences and full broadcasts
 TALKY = re.compile(r"interview|press|briefing|conference|panel|podcast|lecture|this week|live shot|webinar|town hall|b-roll of people", re.I)
 
 
-_wiki_lock, _wiki_last = threading.Lock(), [0.0]
+_wiki_lock, _file_lock, _wiki_last = threading.Lock(), threading.Lock(), [0.0]
 
 
 def _polite_get(url: str, timeout: int = 20, _raw=media._get) -> bytes:
@@ -59,6 +59,7 @@ class Clip:
     is_video: bool
     at: float = 0.0      # moment in the video
     still: str = ""      # image file, for stills
+    focus: float = 0.5   # where the subject is, left to right, so the tall crop keeps it
 
     @property
     def key(self) -> tuple:
@@ -71,8 +72,9 @@ def _local(url: str) -> str:
         return url
     media.CACHE.mkdir(parents=True, exist_ok=True)
     path = media.CACHE / (hashlib.sha1(url.encode()).hexdigest()[:16] + Path(urllib.parse.urlparse(url).path).suffix)
-    if not path.exists():
-        path.write_bytes(_polite_get(url, 90))
+    with _file_lock:
+        if not path.exists():
+            path.write_bytes(_polite_get(url, 90))
     return str(path)
 
 
@@ -256,7 +258,7 @@ def make_clip(c: Clip, frames: int, out: Path, w: int, h: int, fps: int, seed: i
                         "-i", _local(c.url), "-an", "-vf", "scale='min(1920,iw)':-2", "-c:v", "libx264", "-preset", "veryfast",
                         "-crf", "16", "-pix_fmt", "yuv420p", str(seg)], check=True, timeout=240)
         start = _steady_start(seg, secs + 0.1, lead)
-        zoom = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}"
+        zoom = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}:x='max(0,min(iw-ow,iw*{c.focus:.2f}-ow/2))'"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.3f}", "-i", str(seg), "-vf",
                         f"fps={fps},{zoom},{grade},tpad=stop_mode=clone:stop_duration=6"] + enc, check=True)
         return out
@@ -264,7 +266,7 @@ def make_clip(c: Clip, frames: int, out: Path, w: int, h: int, fps: int, seed: i
     im = c.frame
     s = max(2 * w / im.width, 2 * h / im.height)
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-    x, y = (im.width - 2 * w) // 2, (im.height - 2 * h) // 2
+    x, y = int(max(0, min(im.width - 2 * w, im.width * c.focus - w))), (im.height - 2 * h) // 2
     im.crop((x, y, x + 2 * w, y + 2 * h)).save(still, quality=93)
     z = f"1+0.10*on/{frames}" if seed % 2 == 0 else f"1.10-0.10*on/{frames}"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(still), "-vf",
