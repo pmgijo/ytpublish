@@ -19,10 +19,9 @@
    "say": "x",
    "shots": [
     {
-     "show": "Hypsibius",
+     "show": "Tardigrade Richtersius desiccation",
      "searches": [
-      "Hypsibius",
-      "Milnesium"
+      "Tardigrade Richtersius desiccation"
      ]
     }
    ],
@@ -33,9 +32,9 @@
    "say": "x",
    "shots": [
     {
-     "show": "water bear",
+     "show": "\u0442\u0438\u0445\u043e\u0445\u043e\u0434\u043a\u0430",
      "searches": [
-      "water bear"
+      "\u0442\u0438\u0445\u043e\u0445\u043e\u0434\u043a\u0430"
      ]
     }
    ],
@@ -46,10 +45,9 @@
    "say": "x",
    "shots": [
     {
-     "show": "Mars rotation",
+     "show": "Mars planet rotation",
      "searches": [
-      "Mars rotation",
-      "Mars globe animation"
+      "Mars planet rotation"
      ]
     }
    ],
@@ -63,34 +61,6 @@
      "show": "dust devil",
      "searches": [
       "dust devil"
-     ]
-    }
-   ],
-   "punch": "",
-   "reveal": false
-  },
-  {
-   "say": "x",
-   "shots": [
-    {
-     "show": "water drop slow motion",
-     "searches": [
-      "water drop slow motion",
-      "rain puddle"
-     ]
-    }
-   ],
-   "punch": "",
-   "reveal": false
-  },
-  {
-   "say": "x",
-   "shots": [
-    {
-     "show": "cracked mud",
-     "searches": [
-      "cracked mud",
-      "drought"
      ]
     }
    ],

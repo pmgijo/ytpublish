@@ -6,6 +6,7 @@ Long videos are sampled at several moments, so the caller can choose the moment.
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
@@ -64,13 +65,19 @@ class Clip:
         return (self.page, round(self.at))
 
 
-def _http(url: str) -> list[str]:
-    """Wikimedia refuses ffmpeg's default name, so introduce ourselves properly."""
-    return ["-user_agent", media.UA] if url.startswith("http") else []
+def _local(url: str) -> str:
+    """Wikimedia videos are downloaded once, gently; NASA and Pexels files are streamed."""
+    if "wikimedia.org" not in url:
+        return url
+    media.CACHE.mkdir(parents=True, exist_ok=True)
+    path = media.CACHE / (hashlib.sha1(url.encode()).hexdigest()[:16] + Path(urllib.parse.urlparse(url).path).suffix)
+    if not path.exists():
+        path.write_bytes(_polite_get(url, 90))
+    return str(path)
 
 
 def _probe(url: str) -> float:
-    r = subprocess.run(["ffprobe", "-v", "error", *_http(url), "-show_entries", "format=duration", "-of", "csv=p=0", url],
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", url],
                        capture_output=True, text=True, errors="replace", timeout=40)
     try:
         return float(r.stdout.strip())
@@ -79,7 +86,7 @@ def _probe(url: str) -> float:
 
 
 def _frame(url: str, at: float) -> Image.Image | None:
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", *_http(url), "-ss", f"{at:.2f}", "-i", url, "-frames:v", "1",
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{at:.2f}", "-i", url, "-frames:v", "1",
                         "-vf", "scale=640:-2", "-f", "image2", "-c:v", "mjpeg", "-"], capture_output=True, timeout=60)
     try:
         return Image.open(io.BytesIO(r.stdout)).convert("RGB")
@@ -88,7 +95,12 @@ def _frame(url: str, at: float) -> Image.Image | None:
 
 
 def _sample(url: str, page: str, title: str, credit: str) -> list[Clip]:
-    dur = _probe(url)
+    try:
+        path = _local(url)
+    except Exception as exc:
+        print(f"[footage] could not download {url}: {exc}")
+        return []
+    dur = _probe(path)
     if not dur:
         print(f"[footage] could not open {url}")
     if dur < 3 or dur > MAX_SECONDS:
@@ -96,7 +108,7 @@ def _sample(url: str, page: str, title: str, credit: str) -> list[Clip]:
     out = []
     for k in range(MOMENTS if dur > 12 else 1):
         at = dur * (0.2 + 0.3 * k) if dur > 12 else dur * 0.2
-        im = _frame(url, at)
+        im = _frame(path, at)
         if im is not None:
             out.append(Clip(url, page, title, credit, im, True, at))
     return out
@@ -126,7 +138,7 @@ def nasa_videos(query: str, limit: int = 3) -> list[Clip]:
     return out
 
 
-def commons_videos(query: str, limit: int = 3) -> list[Clip]:
+def commons_videos(query: str, limit: int = 5) -> list[Clip]:
     params = {"action": "query", "format": "json", "generator": "search", "gsrsearch": f"{query} filetype:video",
               "gsrnamespace": "6", "gsrlimit": "10", "prop": "videoinfo",
               "viprop": "url|extmetadata|size|derivatives"}
@@ -139,11 +151,13 @@ def commons_videos(query: str, limit: int = 3) -> list[Clip]:
         title = p.get("title", "").replace("File:", "")
         if not OK_LICENSES.match(lic) or PEOPLE_HINTS.search(title) or TALKY.search(title):
             continue
-        if min(info.get("width", 0), info.get("height", 0)) < 480:
+        if min(info.get("width", 0), info.get("height", 0)) < 360:
             continue
         # A 1080p or 720p copy downloads faster than a huge original
         der = [d for d in info.get("derivatives", []) if 700 <= (d.get("height") or 0) <= 1100 and "webm" in d.get("type", "")]
         url = max(der, key=lambda d: d["height"])["src"] if der else info.get("url", "")
+        if not der and info.get("size", 0) > 80e6:
+            continue
         artist = _clean(meta.get("Artist", {}).get("value", "")) or "Unknown"
         clips = _sample(url, info.get("descriptionurl", ""), title, f"Video: {artist[:36]}, {lic}, Wikimedia Commons")
         if clips:
@@ -238,8 +252,8 @@ def make_clip(c: Clip, frames: int, out: Path, w: int, h: int, fps: int, seed: i
     if c.is_video:
         lead = min(c.at, 4.0)
         seg = out.with_suffix(".seg.mp4")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *_http(c.url), "-ss", f"{c.at - lead:.2f}", "-t", f"{lead + secs + 5:.2f}",
-                        "-i", c.url, "-an", "-vf", "scale='min(1920,iw)':-2", "-c:v", "libx264", "-preset", "veryfast",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{c.at - lead:.2f}", "-t", f"{lead + secs + 5:.2f}",
+                        "-i", _local(c.url), "-an", "-vf", "scale='min(1920,iw)':-2", "-c:v", "libx264", "-preset", "veryfast",
                         "-crf", "16", "-pix_fmt", "yuv420p", str(seg)], check=True, timeout=240)
         start = _steady_start(seg, secs + 0.1, lead)
         zoom = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}"
