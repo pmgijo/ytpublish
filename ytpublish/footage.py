@@ -64,8 +64,13 @@ class Clip:
         return (self.page, round(self.at))
 
 
+def _http(url: str) -> list[str]:
+    """Wikimedia refuses ffmpeg's default name, so introduce ourselves properly."""
+    return ["-user_agent", media.UA] if url.startswith("http") else []
+
+
 def _probe(url: str) -> float:
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", url],
+    r = subprocess.run(["ffprobe", "-v", "error", *_http(url), "-show_entries", "format=duration", "-of", "csv=p=0", url],
                        capture_output=True, text=True, errors="replace", timeout=40)
     try:
         return float(r.stdout.strip())
@@ -74,7 +79,7 @@ def _probe(url: str) -> float:
 
 
 def _frame(url: str, at: float) -> Image.Image | None:
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{at:.2f}", "-i", url, "-frames:v", "1",
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", *_http(url), "-ss", f"{at:.2f}", "-i", url, "-frames:v", "1",
                         "-vf", "scale=640:-2", "-f", "image2", "-c:v", "mjpeg", "-"], capture_output=True, timeout=60)
     try:
         return Image.open(io.BytesIO(r.stdout)).convert("RGB")
@@ -84,6 +89,8 @@ def _frame(url: str, at: float) -> Image.Image | None:
 
 def _sample(url: str, page: str, title: str, credit: str) -> list[Clip]:
     dur = _probe(url)
+    if not dur:
+        print(f"[footage] could not open {url}")
     if dur < 3 or dur > MAX_SECONDS:
         return []
     out = []
@@ -231,7 +238,7 @@ def make_clip(c: Clip, frames: int, out: Path, w: int, h: int, fps: int, seed: i
     if c.is_video:
         lead = min(c.at, 4.0)
         seg = out.with_suffix(".seg.mp4")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{c.at - lead:.2f}", "-t", f"{lead + secs + 5:.2f}",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *_http(c.url), "-ss", f"{c.at - lead:.2f}", "-t", f"{lead + secs + 5:.2f}",
                         "-i", c.url, "-an", "-vf", "scale='min(1920,iw)':-2", "-c:v", "libx264", "-preset", "veryfast",
                         "-crf", "16", "-pix_fmt", "yuv420p", str(seg)], check=True, timeout=240)
         start = _steady_start(seg, secs + 0.1, lead)

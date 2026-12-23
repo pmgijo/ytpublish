@@ -1,0 +1,116 @@
+{
+ "question": "Could a living animal survive on Mars?",
+ "hook_text": "The animal Mars can't kill?",
+ "lines": [
+  {
+   "say": "x",
+   "shots": [
+    {
+     "show": "tardigrade",
+     "searches": [
+      "tardigrade"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "x",
+   "shots": [
+    {
+     "show": "Hypsibius",
+     "searches": [
+      "Hypsibius",
+      "Milnesium"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "x",
+   "shots": [
+    {
+     "show": "water bear",
+     "searches": [
+      "water bear"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "x",
+   "shots": [
+    {
+     "show": "Mars rotation",
+     "searches": [
+      "Mars rotation",
+      "Mars globe animation"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "x",
+   "shots": [
+    {
+     "show": "dust devil",
+     "searches": [
+      "dust devil"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "x",
+   "shots": [
+    {
+     "show": "water drop slow motion",
+     "searches": [
+      "water drop slow motion",
+      "rain puddle"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  },
+  {
+   "say": "x",
+   "shots": [
+    {
+     "show": "cracked mud",
+     "searches": [
+      "cracked mud",
+      "drought"
+     ]
+    }
+   ],
+   "punch": "",
+   "reveal": false
+  }
+ ],
+ "title": "The animal that could outlast you on Mars #Shorts",
+ "description": "Dried-out water bears (tardigrades) could stay dormant on Mars for more than 1,000 years if they were shielded from UV light, according to a model built from lab tests by Penn State researchers, published in the journal Astrobiology.\n\nSources:\nSpace.com: https://www.space.com/astronomy/mars/tiny-tardigrades-could-survive-on-mars-for-1-000-years-scientists-say\nEarthSky: https://earthsky.org/space/water-bears-on-mars-1000-years-astrobiology/",
+ "tags": [
+  "tardigrade",
+  "water bear",
+  "mars",
+  "space",
+  "astrobiology",
+  "science"
+ ],
+ "sources": [
+  "Space.com",
+  "EarthSky",
+  "Astrobiology"
+ ]
+}
